@@ -23,15 +23,14 @@ type Summary = {
     member_code: string;
     display_name: string | null;
     referral_code: string;
-    plan_name: string;
-    subscription_ends_at: string | null;
-    drama_access_ends_at: string | null;
+    city_municipality: string | null;
+    province: string | null;
     created_at: string;
   };
   email: string | null;
   wallet: { deposit: number; spending: number; withdrawal: number } | null;
   upline: { id: string; member_code: string; display_name: string | null } | null;
-  counts: { ledger: number; referrals: number };
+  counts: { ledger: number; referrals: number; active_bots: number };
 };
 
 export function MemberAuditView({
@@ -154,24 +153,20 @@ export function MemberAuditView({
                 <dd className="text-slate-200">{summary.email ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-[11px] text-slate-500">Plan</dt>
-                <dd className="text-slate-200">{summary.profile.plan_name}</dd>
-              </div>
-              <div>
                 <dt className="text-[11px] text-slate-500">Referral code</dt>
                 <dd className="text-slate-200">{summary.profile.referral_code}</dd>
               </div>
-              <div>
-                <dt className="text-[11px] text-slate-500">Subscription until</dt>
+              <div className="col-span-2">
+                <dt className="text-[11px] text-slate-500">Location</dt>
                 <dd className="text-slate-200">
-                  {dateTime(summary.profile.subscription_ends_at)}
+                  {[summary.profile.city_municipality?.trim(), summary.profile.province?.trim()]
+                    .filter(Boolean)
+                    .join(", ") || "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] text-slate-500">Drama access until</dt>
-                <dd className="text-slate-200">
-                  {dateTime(summary.profile.drama_access_ends_at)}
-                </dd>
+                <dt className="text-[11px] text-slate-500">Active bots</dt>
+                <dd className="text-slate-200">{summary.counts.active_bots}</dd>
               </div>
               <div>
                 <dt className="text-[11px] text-slate-500">Upline</dt>
@@ -329,7 +324,7 @@ export function MemberAuditView({
                     {formatMemberId(String(r.member_code))}
                   </Link>
                   <span className="mt-0.5 block text-[11px] text-slate-500">
-                    {humanize(String(r.plan_slug))} · {dateTime(String(r.created_at))}
+                    {dateTime(String(r.created_at))}
                   </span>
                 </li>
               ))}

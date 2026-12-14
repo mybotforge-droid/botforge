@@ -11,20 +11,19 @@ import {
   applyHiddenWithdrawalLedgerExclusion,
   fetchHiddenWithdrawalIds,
 } from "@/lib/wallet-ledger-visibility";
+import { ALL_HISTORY_ENTRY_TYPES } from "@/lib/wallet-history";
 
 const PAGE_SIZE = 40;
 
 const ENTRY_TYPES = [
-  "starpago_deposit",
-  "deposit",
+  ...ALL_HISTORY_ENTRY_TYPES,
+  "wallet_transfer_in",
+  "wallet_transfer_out",
+  "hq_credit_deposit",
+  "hq_credit_withdrawal",
   "plan_purchase",
   "plan_purchase_refund",
-  "withdrawal_request",
-  "withdrawal_refund",
-  "ad_reward",
-  "drama_episode",
-  "referral_upgrade",
-  "agent_sale",
+  "deposit",
 ];
 const BUCKETS = ["deposit", "spending", "withdrawal"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -1,30 +1,36 @@
 import Link from "next/link";
-import { Clapperboard, Crown, Smartphone, Wallet } from "lucide-react";
+import { Bot, Home, Smartphone, Users, Wallet } from "lucide-react";
 import { Card } from "@/components/hq/ui";
 
 const links = [
   {
     href: "/home",
+    label: "Home",
+    sub: "Wallet, bots, and daily overview",
+    icon: Home,
+  },
+  {
+    href: "/bots",
+    label: "My bots",
+    sub: "Forge agents, earnings, and training",
+    icon: Bot,
+  },
+  {
+    href: "/home",
     label: "Wallet",
-    sub: "Top up, move between deposit & withdrawal, cash out",
+    sub: "Top up, transfer, and withdraw",
     icon: Wallet,
   },
   {
-    href: "/media",
-    label: "Drama shorts",
-    sub: "Watch episodes and earn like any member",
-    icon: Clapperboard,
-  },
-  {
-    href: "/packages",
-    label: "My packages",
-    sub: "Plans, tasks, and daily episode progress",
-    icon: Crown,
+    href: "/team",
+    label: "Team",
+    sub: "Referrals and network",
+    icon: Users,
   },
   {
     href: "/profile",
     label: "Profile",
-    sub: "Account, list, referrals, and settings",
+    sub: "Account, security, and help",
     icon: Smartphone,
   },
 ] as const;
@@ -34,16 +40,15 @@ export function MemberSelfPanel() {
   return (
     <Card title="Your member app">
       <p className="mb-4 text-sm text-slate-400">
-        Staff accounts use the same member experience: wallet transfers, dramas,
-        subscriptions, and profile tools. HQ admin actions above are optional;
-        day-to-day use the member app.
+        Staff use the same BOTFORGE member experience: bots, wallet, and team.
+        HQ tools above are optional; day-to-day use the member app.
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         {links.map((item) => {
           const Icon = item.icon;
           return (
             <Link
-              key={item.href}
+              key={item.href + item.label}
               href={item.href}
               className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 transition hover:border-sky-400/30 hover:bg-sky-500/5"
             >

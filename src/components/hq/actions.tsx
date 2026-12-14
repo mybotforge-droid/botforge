@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Check,
   ClipboardList,
-  Gift,
   KeyRound,
   RefreshCw,
   Send,
@@ -18,7 +17,6 @@ import {
   X,
 } from "lucide-react";
 import { Button, ErrorNote, Modal, TextArea, useHqAction } from "@/components/hq/controls";
-import { SUBSCRIPTION_PLANS } from "@/lib/plans";
 import { HQ_WALLET_CREDIT_MAX_PHP } from "@/lib/hq/member-admin";
 
 const php = (n: number) =>
@@ -195,10 +193,6 @@ export function AgentActions({ userId, name }: { userId: string; name: string })
   );
 }
 
-const PAID_PLANS = SUBSCRIPTION_PLANS.filter(
-  (p) => p.pricePhp > 0 && p.slug !== "trial",
-);
-
 type UplineOption = {
   id: string;
   display_name: string | null;
@@ -211,7 +205,6 @@ type MemberDialog =
   | "reactivate"
   | "reset"
   | "credit"
-  | "grant"
   | "upline"
   | "setPassword";
 
@@ -239,9 +232,6 @@ export function MemberAdminActions({
     "deposit",
   );
   const [adminNote, setAdminNote] = useState("");
-  const [planSlug, setPlanSlug] = useState<string>(
-    PAID_PLANS[0]?.slug ?? "elite",
-  );
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [uplineSearch, setUplineSearch] = useState("");
@@ -291,19 +281,6 @@ export function MemberAdminActions({
         })
       ) {
         setDone("Wallet credited.");
-        close();
-      }
-      return;
-    }
-
-    if (dialog === "grant") {
-      if (
-        await run(`/api/hq/members/${id}/grant-plan`, {
-          slug: planSlug,
-          note: adminNote.trim() || undefined,
-        })
-      ) {
-        setDone("Plan granted.");
         close();
       }
       return;
@@ -365,8 +342,6 @@ export function MemberAdminActions({
         return "Send password reset?";
       case "credit":
         return "Credit wallet";
-      case "grant":
-        return "Grant plan";
       case "upline":
         return "Assign upline";
       case "setPassword":
@@ -397,9 +372,6 @@ export function MemberAdminActions({
             </Button>
             <Button variant="secondary" onClick={() => setDialog("credit")}>
               <Wallet className="h-3.5 w-3.5" /> Credit wallet
-            </Button>
-            <Button variant="secondary" onClick={() => setDialog("grant")}>
-              <Gift className="h-3.5 w-3.5" /> Grant plan
             </Button>
             {!hasUpline && (
               <Button variant="secondary" onClick={() => setDialog("upline")}>
@@ -480,36 +452,6 @@ export function MemberAdminActions({
                 onChange={(e) => setCreditAmount(e.target.value)}
                 className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white"
               />
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-slate-400">
-              Note (optional)
-              <input
-                value={adminNote}
-                onChange={(e) => setAdminNote(e.target.value)}
-                maxLength={500}
-                className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white"
-              />
-            </label>
-          </div>
-        )}
-        {dialog === "grant" && (
-          <div className="space-y-3 text-sm">
-            <p className="text-slate-400">
-              Activates the plan without charging the member. No referral payouts.
-            </p>
-            <label className="flex flex-col gap-1 text-xs text-slate-400">
-              Plan
-              <select
-                value={planSlug}
-                onChange={(e) => setPlanSlug(e.target.value)}
-                className="rounded-xl border border-white/10 bg-[#0a1630] px-3 py-2 text-slate-200"
-              >
-                {PAID_PLANS.map((p) => (
-                  <option key={p.slug} value={p.slug}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
             </label>
             <label className="flex flex-col gap-1 text-xs text-slate-400">
               Note (optional)

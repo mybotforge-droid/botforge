@@ -64,7 +64,7 @@ export default function SystemPage() {
     <>
       <PageHeader
         title="System status"
-        description="Integration setup and live drama-source health. Wallet credit and grant plan on member profiles require super admin."
+        description="Integration setup and live drama-source health. Wallet credit and password tools on member profiles require super admin."
       />
       <div className="space-y-5">
         <Card title="Integrations">

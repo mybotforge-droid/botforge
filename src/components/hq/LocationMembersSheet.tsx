@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { LocationMemberRow } from "@/lib/hq/location-report";
-import { EmptyState, MemberCell, StatusBadge } from "@/components/hq/ui";
+import { EmptyState, MemberCell } from "@/components/hq/ui";
 import { dateTime } from "@/lib/hq/format";
-import { planBySlug } from "@/lib/plans";
 
 const PAGE_SIZE = 50;
 
@@ -129,7 +128,6 @@ export function LocationMembersSheet({
           ) : (
             <ul className="space-y-2">
               {rows.map((row) => {
-                const plan = planBySlug(row.plan_slug);
                 return (
                   <li
                     key={row.id}
@@ -148,11 +146,9 @@ export function LocationMembersSheet({
                         Open
                       </Link>
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <StatusBadge status="processing" label={plan?.name ?? row.plan_slug} />
-                      <StatusBadge status={row.agent_status} label={`Agent: ${row.agent_status}`} />
-                      <span className="text-xs text-slate-500">{dateTime(row.created_at)}</span>
-                    </div>
+                    <p className="mt-2 text-xs text-slate-500">
+                      Joined {dateTime(row.created_at)}
+                    </p>
                   </li>
                 );
               })}

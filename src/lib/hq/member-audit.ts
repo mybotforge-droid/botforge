@@ -1,6 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { WITHDRAWAL_LIST_VISIBLE } from "@/lib/withdrawals";
-import { planBySlug } from "@/lib/plans";
 import { safePostgrestSearch } from "@/lib/security/input";
 
 const DEFAULT_LIMIT = 50;
@@ -26,6 +25,7 @@ export async function fetchMemberAuditSummary(userId: string) {
     ledgerCount,
     referralCount,
     uplineRes,
+    activeBotsCount,
   ] = await Promise.all([
     admin.from("profiles").select("*").eq("id", userId).maybeSingle(),
     admin
@@ -47,6 +47,11 @@ export async function fetchMemberAuditSummary(userId: string) {
       .select("referred_by")
       .eq("id", userId)
       .maybeSingle(),
+    admin
+      .from("user_bots")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("status", "active"),
   ]);
 
   const profile = profileRes.data;
@@ -63,23 +68,15 @@ export async function fetchMemberAuditSummary(userId: string) {
     if (data) upline = data;
   }
 
-  const plan = planBySlug(profile.plan_slug);
-
   return {
     profile: {
       id: profile.id,
       member_code: profile.member_code,
       display_name: profile.display_name,
       referral_code: profile.referral_code,
-      plan_slug: profile.plan_slug,
-      plan_name: plan?.name ?? profile.plan_slug,
-      subscription_ends_at: profile.subscription_ends_at,
-      drama_access_ends_at: profile.drama_access_ends_at,
-      trial_ends_at: profile.trial_ends_at,
+      city_municipality: profile.city_municipality,
+      province: profile.province,
       created_at: profile.created_at,
-      agent_status: profile.agent_status,
-      level: profile.level,
-      xp: profile.xp,
     },
     email: authRes.data.user?.email ?? null,
     wallet: walletRes.data
@@ -93,6 +90,7 @@ export async function fetchMemberAuditSummary(userId: string) {
     counts: {
       ledger: ledgerCount.count ?? 0,
       referrals: referralCount.count ?? 0,
+      active_bots: activeBotsCount.count ?? 0,
     },
   };
 }

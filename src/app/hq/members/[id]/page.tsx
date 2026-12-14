@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, Banknote, CalendarDays, Clock, Film, Mail, Users, Wallet } from "lucide-react";
+import { ArrowDownToLine, Banknote, Bot, CalendarDays, Clock, Mail, MapPin, Users, Wallet } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, EmptyState, PageHeader, Skeleton, StatCard, StatusBadge } from "@/components/hq/ui";
 import { MemberAdminActions } from "@/components/hq/actions";
 import { MemberSelfPanel } from "@/components/hq/MemberSelfPanel";
 import { getHqSession } from "@/lib/hq/auth";
-import { planBySlug } from "@/lib/plans";
 import { dateTime, humanize, php } from "@/lib/hq/format";
 import { formatMemberId } from "@/lib/member-id";
 import { WITHDRAWAL_LIST_VISIBLE } from "@/lib/withdrawals";
@@ -18,7 +17,7 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
   const admin = createAdminClient();
   const session = await getHqSession();
 
-  const [profileRes, walletRes, authRes, ledgerRes, wRes, dRes, refRes, auditRes] = await Promise.all([
+  const [profileRes, walletRes, authRes, ledgerRes, wRes, dRes, refRes, auditRes, botsRes] = await Promise.all([
     admin.from("profiles").select("*").eq("id", id).maybeSingle(),
     admin.from("wallets").select("deposit_balance, spending_balance, withdrawal_balance").eq("user_id", id).maybeSingle(),
     admin.auth.admin.getUserById(id),
@@ -27,6 +26,7 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
     admin.from("starpago_deposits").select("id, amount, status, pay_method, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(8),
     admin.from("profiles").select("id", { count: "exact", head: true }).eq("referred_by", id),
     admin.from("hq_audit_log").select("id, action, actor_email, details, created_at").eq("target_id", id).order("created_at", { ascending: false }).limit(10),
+    admin.from("user_bots").select("id", { count: "exact", head: true }).eq("user_id", id).eq("status", "active"),
   ]);
 
   const p = profileRes.data;
@@ -69,7 +69,6 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
               <h2 className="truncate text-lg font-bold text-white">{p.display_name || "Unnamed member"}</h2>
               <StatusBadge status={suspended ? "suspended" : "active"} />
               {isStaff && <StatusBadge status={staffRole!} label={staffRole === "super_admin" ? "Super admin" : "HQ staff"} />}
-              {p.agent_status !== "none" && <StatusBadge status={p.agent_status} label={`Agent ${p.agent_status}`} />}
             </div>
             <p className="mt-0.5 font-mono text-xs text-slate-400">
               {formatMemberId(p.member_code)}
@@ -98,13 +97,17 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Withdrawable" value={php(w?.withdrawal_balance)} icon={Banknote} tone="emerald" />
         <StatCard label="Deposit balance" value={php(w?.deposit_balance)} icon={Wallet} tone="sky" />
-        <StatCard label="Plan" value={planBySlug(p.plan_slug)?.name ?? p.plan_slug} hint={p.subscription_ends_at ? `Until ${dateTime(p.subscription_ends_at)}` : undefined} icon={CalendarDays} tone="amber" />
         <StatCard
-          label="Video access"
-          value={p.drama_access_ends_at && new Date(p.drama_access_ends_at).getTime() > t.now ? "Active" : "None"}
-          hint={p.drama_access_ends_at ? `Until ${dateTime(p.drama_access_ends_at)}` : undefined}
-          icon={Film}
+          label="Active bots"
+          value={String(botsRes.count ?? 0)}
+          icon={Bot}
           tone="violet"
+        />
+        <StatCard
+          label="Direct referrals"
+          value={String(refRes.count ?? 0)}
+          icon={Users}
+          tone="amber"
         />
       </div>
 
@@ -173,8 +176,13 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Account">
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-[11px] text-slate-500">Level / XP</dt><dd className="text-slate-200">{p.level} · {p.xp} XP</dd></div>
-            <div><dt className="text-[11px] text-slate-500">Ads points</dt><dd className="text-slate-200">{p.ads_points}</dd></div>
+            <div className="col-span-2">
+              <dt className="text-[11px] text-slate-500">Location</dt>
+              <dd className="flex items-center gap-1 text-slate-200">
+                <MapPin className="h-3.5 w-3.5 text-slate-500" />
+                {[p.city_municipality?.trim(), p.province?.trim()].filter(Boolean).join(", ") || "—"}
+              </dd>
+            </div>
             <div>
               <dt className="text-[11px] text-slate-500">Invited by</dt>
               <dd className="text-slate-200">
@@ -191,7 +199,7 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
               </dd>
             </div>
             <div><dt className="text-[11px] text-slate-500">Members invited</dt><dd className="flex items-center gap-1 text-slate-200"><Users className="h-3.5 w-3.5" />{refRes.count ?? 0}</dd></div>
-            <div><dt className="text-[11px] text-slate-500">Trial ends</dt><dd className="text-slate-200">{dateTime(p.trial_ends_at)}</dd></div>
+            <div><dt className="text-[11px] text-slate-500">Referral code</dt><dd className="font-mono text-slate-200">{p.referral_code}</dd></div>
             <div><dt className="text-[11px] text-slate-500">Suspended until</dt><dd className="text-slate-200">{suspended ? dateTime(authUser!.banned_until) : "—"}</dd></div>
           </dl>
         </Card>

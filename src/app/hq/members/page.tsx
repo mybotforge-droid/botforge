@@ -2,25 +2,23 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight, Users } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { Card, EmptyState, MemberCell, PageHeader, Pagination, StatusBadge, TableSkeleton, table } from "@/components/hq/ui";
-import { FilterSelect, SearchBox } from "@/components/hq/controls";
-import { SUBSCRIPTION_PLANS, planBySlug } from "@/lib/plans";
-import { isAllowedAgentStatus, isAllowedPlanSlug } from "@/lib/security/input";
+import { Card, EmptyState, MemberCell, PageHeader, Pagination, TableSkeleton, table } from "@/components/hq/ui";
+import { SearchBox } from "@/components/hq/controls";
 import { dateTime, php, safeSearch } from "@/lib/hq/format";
 import { stripMemberCodePrefix } from "@/lib/member-id";
 import { getHqTimeContext } from "@/lib/hq/now";
 
 const PAGE_SIZE = 25;
 
-type Params = { q?: string; plan?: string; agent?: string; page?: string };
+type Params = { q?: string; page?: string };
 
 type Row = {
   id: string;
   member_code: string;
   display_name: string | null;
   avatar_url: string | null;
-  plan_slug: string;
-  agent_status: string;
+  city_municipality: string | null;
+  province: string | null;
   created_at: string;
   wallets: { deposit_balance: number; withdrawal_balance: number } | null;
 };
@@ -28,11 +26,18 @@ type Row = {
 function hrefWith(params: Params, page: number) {
   const sp = new URLSearchParams();
   if (params.q) sp.set("q", params.q);
-  if (params.plan) sp.set("plan", params.plan);
-  if (params.agent) sp.set("agent", params.agent);
   if (page > 1) sp.set("page", String(page));
   const qs = sp.toString();
   return `/hq/members${qs ? `?${qs}` : ""}`;
+}
+
+function locationLabel(city: string | null, province: string | null): string {
+  const c = city?.trim();
+  const p = province?.trim();
+  if (c && p) return `${c}, ${p}`;
+  if (c) return c;
+  if (p) return p;
+  return "—";
 }
 
 async function MembersTable({ searchParams }: { searchParams: Promise<Params> }) {
@@ -44,7 +49,7 @@ async function MembersTable({ searchParams }: { searchParams: Promise<Params> })
   let query = createAdminClient()
     .from("profiles")
     .select(
-      "id, member_code, display_name, avatar_url, plan_slug, agent_status, created_at, wallets(deposit_balance, withdrawal_balance)",
+      "id, member_code, display_name, avatar_url, city_municipality, province, created_at, wallets(deposit_balance, withdrawal_balance)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
@@ -53,13 +58,6 @@ async function MembersTable({ searchParams }: { searchParams: Promise<Params> })
   if (q) {
     const code = stripMemberCodePrefix(q);
     query = query.or(`member_code.ilike.%${code}%,display_name.ilike.%${q}%,referral_code.ilike.%${q}%`);
-  }
-  const planSlugs = SUBSCRIPTION_PLANS.map((p) => p.slug);
-  if (params.plan && isAllowedPlanSlug(params.plan, planSlugs)) {
-    query = query.eq("plan_slug", params.plan);
-  }
-  if (params.agent && isAllowedAgentStatus(params.agent)) {
-    query = query.eq("agent_status", params.agent);
   }
 
   const { data, count, error } = await query;
@@ -74,8 +72,7 @@ async function MembersTable({ searchParams }: { searchParams: Promise<Params> })
           <thead className={table.head}>
             <tr>
               <th className={table.th}>Member</th>
-              <th className={table.th}>Plan</th>
-              <th className={table.th}>Agent</th>
+              <th className={table.th}>Location</th>
               <th className={`${table.th} text-right`}>Withdrawable</th>
               <th className={`${table.th} text-right`}>Deposit</th>
               <th className={table.th}>Joined</th>
@@ -88,9 +85,8 @@ async function MembersTable({ searchParams }: { searchParams: Promise<Params> })
                 <td className={table.td}>
                   <MemberCell name={r.display_name} code={r.member_code} avatar={r.avatar_url} href={`/hq/members/${r.id}`} />
                 </td>
-                <td className={table.td}>{planBySlug(r.plan_slug)?.name ?? r.plan_slug}</td>
-                <td className={table.td}>
-                  {r.agent_status !== "none" && <StatusBadge status={r.agent_status} />}
+                <td className={`${table.td} text-sm text-slate-300`}>
+                  {locationLabel(r.city_municipality, r.province)}
                 </td>
                 <td className={`${table.td} text-right tabular-nums`}>{php(r.wallets?.withdrawal_balance)}</td>
                 <td className={`${table.td} text-right tabular-nums text-slate-400`}>{php(r.wallets?.deposit_balance)}</td>
@@ -116,7 +112,9 @@ async function MembersTable({ searchParams }: { searchParams: Promise<Params> })
               </span>
               <span className="text-right">
                 <span className="block text-sm font-semibold text-white tabular-nums">{php(r.wallets?.withdrawal_balance)}</span>
-                <span className="block text-[11px] text-slate-500">{planBySlug(r.plan_slug)?.name ?? r.plan_slug}</span>
+                <span className="block text-[11px] text-slate-500">
+                  {locationLabel(r.city_municipality, r.province)}
+                </span>
               </span>
               <ChevronRight className="h-4 w-4 text-slate-600" />
             </Link>
@@ -135,19 +133,6 @@ export default function MembersPage({ searchParams }: { searchParams: Promise<Pa
       <div className="mb-4 flex flex-wrap gap-2">
         <Suspense fallback={null}>
           <SearchBox placeholder="Search name, member ID or referral code" />
-          <FilterSelect
-            param="plan"
-            label="All plans"
-            options={[...SUBSCRIPTION_PLANS].sort((a, b) => a.sortOrder - b.sortOrder).map((p) => ({ value: p.slug, label: p.name }))}
-          />
-          <FilterSelect
-            param="agent"
-            label="Any agent status"
-            options={[
-              { value: "approved", label: "Agents" },
-              { value: "pending", label: "Agent pending" },
-            ]}
-          />
         </Suspense>
       </div>
       <Card padded={false}>
