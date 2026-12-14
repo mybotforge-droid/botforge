@@ -1,7 +1,7 @@
 import { WITHDRAWAL_FEE_PHP } from "@/lib/plans";
 
 /** Gross amount (before fee) — auto-send payout without HQ approval. */
-export const AUTO_PAYOUT_MAX_GROSS_PHP = 300;
+export const AUTO_PAYOUT_MAX_GROSS_PHP = 10_000;
 
 export function isSuperAdminRole(role: unknown): boolean {
   return role === "super_admin";
