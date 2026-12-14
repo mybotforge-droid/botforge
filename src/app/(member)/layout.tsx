@@ -4,6 +4,7 @@ import { ImmersiveWatchProvider } from "@/components/member/ImmersiveWatchContex
 import { MemberMotionConfig } from "@/components/member/MemberMotionConfig";
 import { PostLoginPromoHost } from "@/components/member/PostLoginPromoHost";
 import { TabTransition } from "@/components/member/TabTransition";
+import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
 
 export default function MemberLayout({
   children,
@@ -18,6 +19,7 @@ export default function MemberLayout({
             <TabTransition>{children}</TabTransition>
           </div>
           <MintBottomNav />
+          <PwaInstallPrompt />
           <PostLoginPromoHost />
         </MemberMotionConfig>
       </ImmersiveWatchProvider>

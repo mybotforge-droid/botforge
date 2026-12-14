@@ -17,6 +17,16 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in Supabase, paymen
 
 Logo and icons live under `public/logo/` (`Botforge App Logo.png`, `Favicon and PWA icon.png`).
 
+## PWA (installable app)
+
+Production builds register [`public/sw.js`](public/sw.js) and ship [`src/app/manifest.ts`](src/app/manifest.ts) (192/512 + maskable icons under `public/icons/`).
+
+- **HTTPS** required (Vercel production or `localhost` for testing).
+- **Android / Chrome:** open the site while signed in → **Install** banner (or browser menu → Install app).
+- **iPhone:** Safari → Share → **Add to Home Screen** (no install prompt API on iOS).
+- **Offline:** navigations show [`public/offline.html`](public/offline.html) when the network is unavailable.
+- Service worker is disabled in `npm run dev` so Turbopack HMR is not blocked.
+
 ## Database
 
 Apply Supabase migrations. Each member has one public code (`member_code` = `referral_code`) used as Member ID and in invite links (`/signup?ref=`). Legacy `TVP…` / `MAG…` rows are backfilled to the referral code; the UI may still display old `TVP…` as `MAG…` until backfill runs.

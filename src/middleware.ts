@@ -27,8 +27,18 @@ function withHeaders(response: NextResponse): NextResponse {
   return applySecurityHeaders(response);
 }
 
+const PWA_PUBLIC_PATHS = new Set([
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/offline.html",
+]);
+
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+
+  if (PWA_PUBLIC_PATHS.has(path)) {
+    return withHeaders(NextResponse.next({ request }));
+  }
 
   if (request.method === "POST") {
     const rule = RATE_LIMITED_POST.find(
@@ -117,6 +127,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|glb)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|offline\\.html|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|glb)$).*)",
   ],
 };
