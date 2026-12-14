@@ -48,7 +48,7 @@ curl -X POST "https://www.mybotforge.com/api/cron/bot-accrue?accrual_date=YYYY-M
   -H "Authorization: Bearer $CRON_SECRET"
 ```
 
-Runs are logged in `bot_accrual_cron_runs`.
+Runs are logged in `bot_accrual_cron_runs`. Ops checklist: [`docs/cron-accrual-ops.md`](docs/cron-accrual-ops.md).
 
 ## Security
 

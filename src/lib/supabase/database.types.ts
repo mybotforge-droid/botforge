@@ -664,6 +664,7 @@ export type Database = {
           p_delta: number;
           p_entry_type: string;
           p_meta?: Json;
+          p_recorded_at?: string;
           p_reference_id?: string;
           p_user_id: string;
         };

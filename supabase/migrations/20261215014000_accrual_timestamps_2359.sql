@@ -1,0 +1,11 @@
+-- Correct backfilled daily accrual display time to 11:59 PM Manila on 2026-12-14.
+
+UPDATE public.wallet_ledger
+SET created_at = timestamptz '2026-12-14 23:59:00+08:00'
+WHERE entry_type = 'bot_daily_accrual'
+  AND reference_id LIKE '%:2026-12-14';
+
+UPDATE public.earnings_transactions
+SET created_at = timestamptz '2026-12-14 23:59:00+08:00'
+WHERE transaction_type = 'daily_accrual'
+  AND reference = '2026-12-14';

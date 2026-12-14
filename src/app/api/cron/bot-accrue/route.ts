@@ -102,6 +102,13 @@ export async function POST(request: Request) {
     });
   }
 
+  console.info("[cron/bot-accrue]", {
+    vercelCron,
+    accrualDate: today,
+    host: request.headers.get("host"),
+    override: overrideDate ?? null,
+  });
+
   const { data: batchRaw, error: batchErr } = await admin.rpc(
     "accrue_all_user_bots",
     { p_accrual_date: today },
