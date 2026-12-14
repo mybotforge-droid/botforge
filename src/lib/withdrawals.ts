@@ -60,6 +60,14 @@ export function memberWithdrawalDisplayStatus(row: {
   return "pending";
 }
 
+/** Member-facing display: mask GCash/Maya/account numbers, keep last 3 characters. */
+export function maskWithdrawalDestinationNumber(account: string): string {
+  const raw = account.trim();
+  if (!raw) return raw;
+  if (raw.length <= 3) return raw;
+  return `${"*".repeat(raw.length - 3)}${raw.slice(-3)}`;
+}
+
 export function memberWithdrawalStatusLabel(
   display: MemberWithdrawalDisplayStatus,
 ): { title: string; subtitle?: string } {

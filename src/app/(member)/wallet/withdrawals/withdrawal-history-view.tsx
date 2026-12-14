@@ -21,6 +21,7 @@ import {
 import { historyTimelineAppearance } from "@/lib/wallet-history-icons";
 import { withdrawMethodLabel } from "@/lib/starpago";
 import {
+  maskWithdrawalDestinationNumber,
   memberWithdrawalDisplayStatus,
   memberWithdrawalStatusLabel,
 } from "@/lib/withdrawals";
@@ -83,7 +84,7 @@ function rowToTimelineItem(
   } else if (wd && row.entry_type === "withdrawal_request") {
     const labels = memberWithdrawalStatusLabel(memberWithdrawalDisplayStatus(wd));
     const dest = withdrawMethodLabel(wd.destination_type);
-    subtitle = `${labels.title} · ${dest} ${wd.destination_number}`;
+    subtitle = `${labels.title} · ${dest} ${maskWithdrawalDestinationNumber(wd.destination_number)}`;
     if (labels.subtitle) subtitle += ` · ${labels.subtitle}`;
     const reason = wd.failure_reason?.trim();
     if (reason && memberWithdrawalDisplayStatus(wd) !== "pending") {
