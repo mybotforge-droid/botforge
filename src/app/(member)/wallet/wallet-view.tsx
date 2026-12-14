@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ChevronRight,
@@ -27,6 +28,10 @@ import { createClient } from "@/lib/supabase/client";
 import { useCountUp } from "@/hooks/useCountUp";
 import { WalletActivityHub } from "@/components/wallet/WalletActivityHub";
 import { formatWalletWhen } from "@/lib/wallet-earnings";
+import {
+  syncMemberDepositsClient,
+  topupReturnDepositId,
+} from "@/lib/sync-member-deposits-client";
 
 const LEDGER_PAGE_SIZE = 15;
 
@@ -196,6 +201,8 @@ function BalanceCard({
 }
 
 export function WalletView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [deposit, setDeposit] = useState(0);
   const [withdrawal, setWithdrawal] = useState(0);
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
@@ -225,6 +232,8 @@ export function WalletView() {
 
     setWithdrawTaxExempt(user.app_metadata?.role === "super_admin");
 
+    const returnDepositId = topupReturnDepositId(searchParams);
+    await syncMemberDepositsClient(returnDepositId ?? undefined);
     await fetch("/api/wallet/withdrawals/sync", { method: "POST" }).catch(
       () => {},
     );
@@ -336,11 +345,17 @@ export function WalletView() {
           }
         : null,
     );
-  }, [ledgerPage]);
+  }, [ledgerPage, searchParams]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    const returnDepositId = topupReturnDepositId(searchParams);
+    if (!returnDepositId) return;
+    router.replace("/wallet", { scroll: false });
+  }, [searchParams, router]);
 
   function goLedgerPage(next: number) {
     const p = Math.min(Math.max(1, next), ledgerPages);

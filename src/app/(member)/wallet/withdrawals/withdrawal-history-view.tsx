@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { MemberHeader } from "@/components/member/MemberHeader";
 import { SubPageHeader } from "@/components/member/SubPageHeader";
 import TrackingTimeline, { type TimelineItem } from "@/components/ui/tracking-timeline";
 import { formatPhp } from "@/lib/format";
@@ -248,7 +247,6 @@ export function WithdrawalHistoryView() {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <MemberHeader />
       <SubPageHeader title="History" back="/home" />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">

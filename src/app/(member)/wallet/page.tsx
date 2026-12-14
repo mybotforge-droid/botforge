@@ -1,7 +1,12 @@
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { WalletView } from "./wallet-view";
 
 export const instant = false;
 
 export default function WalletPage() {
-  redirect("/home");
+  return (
+    <Suspense fallback={null}>
+      <WalletView />
+    </Suspense>
+  );
 }

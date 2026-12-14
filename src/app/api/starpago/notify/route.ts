@@ -17,11 +17,6 @@ import {
 import { isWithdrawalPayoutMerOrderNo } from "@/lib/withdrawals";
 
 export async function POST(request: Request) {
-  const ip = clientIpFromRequest(request);
-  if (!isStarpagoCallbackIpAllowed(ip)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   const secret = starpagoAppSecret();
   if (!secret) {
     return NextResponse.json({ error: "Not configured" }, { status: 503 });
@@ -33,6 +28,11 @@ export async function POST(request: Request) {
   > | null;
   if (!body || !starpagoVerify(body, secret)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  const ip = clientIpFromRequest(request);
+  if (!isStarpagoCallbackIpAllowed(ip)) {
+    console.warn("[starpago/notify] callback IP not in allowlist:", ip);
   }
 
   const status = Number(body.orderStatus ?? body.status ?? 0);

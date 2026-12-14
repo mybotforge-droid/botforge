@@ -13,6 +13,8 @@ const RATE_LIMITED_POST: { path: string; max: number; windowMs: number }[] = [
   { path: "/api/auth/signup", max: 15, windowMs: 60_000 },
   { path: "/api/wallet/withdraw", max: 15, windowMs: 60_000 },
   { path: "/api/wallet/transfer", max: 30, windowMs: 60_000 },
+  { path: "/api/wallet/deposits/sync", max: 30, windowMs: 60_000 },
+  { path: "/api/wallet/withdrawals/sync", max: 30, windowMs: 60_000 },
   { path: "/api/hq/members", max: 30, windowMs: 60_000 },
   { path: "/api/starpago/deposits", max: 20, windowMs: 60_000 },
   { path: "/api/wallet/topup", max: 20, windowMs: 60_000 },

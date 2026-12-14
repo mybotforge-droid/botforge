@@ -6,11 +6,14 @@ import {
   STARPAGO_MIN_AMOUNT_PHP,
   createPayinOrder,
   generateMerOrderNo,
+  isStarpagoPaidStatus,
   normalizePhMobile,
   parseStarpagoMemberMethod,
+  starpagoAppId,
   starpagoConfigured,
   starpagoEwalletFeeForAmount,
   starpagoEwalletLabel,
+  starpagoGet,
   starpagoPayMethodFromMember,
   StarpagoRequestError,
   type StarpagoMemberMethod,
@@ -23,7 +26,8 @@ export type WalletBucket = "deposit" | "spending";
 
 function walletReturnUrl(method: StarpagoMemberMethod, depositId: string) {
   const param = method === "maya" ? "maya" : "gcash";
-  return `${appOrigin()}/wallet?${param}=${depositId}`;
+  // Members land on /home ( /wallet redirects away ); keep deposit id for sync on return.
+  return `${appOrigin()}/home?${param}=${depositId}`;
 }
 
 export async function createMemberStarpagoDeposit(
@@ -158,39 +162,180 @@ export async function createMemberStarpagoDeposit(
   });
 }
 
-export async function creditStarpagoDeposit(depositId: string): Promise<boolean> {
-  const admin = createAdminClient();
-  const { data: row, error: updErr } = await admin
-    .from("starpago_deposits")
-    .update({
-      status: "paid",
-      paid_at: new Date().toISOString(),
-      credited_at: new Date().toISOString(),
-    })
-    .eq("id", depositId)
-    .eq("status", "pending")
-    .is("credited_at", null)
-    .select("user_id, amount, target_bucket, pay_method, net_php")
+type DepositRow = {
+  id: string;
+  user_id: string;
+  amount: number;
+  target_bucket: string;
+  pay_method: string | null;
+  net_php: number | null;
+  status: string;
+  credited_at: string | null;
+  mer_order_no: string;
+};
+
+async function depositLedgerExists(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string,
+  depositId: string,
+): Promise<boolean> {
+  const { data } = await admin
+    .from("wallet_ledger")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("entry_type", "starpago_deposit")
+    .eq("reference_id", depositId)
     .maybeSingle();
+  return Boolean(data?.id);
+}
 
-  if (updErr || !row) return false;
-
+async function applyDepositWalletCredit(
+  admin: ReturnType<typeof createAdminClient>,
+  row: DepositRow,
+): Promise<boolean> {
   const creditAmount = Number(row.amount);
   const bucket = row.target_bucket as WalletBucket;
-
   try {
     await admin.rpc("wallet_apply", {
       p_user_id: row.user_id,
       p_bucket: bucket,
       p_delta: creditAmount,
       p_entry_type: "starpago_deposit",
-      p_reference_id: depositId,
+      p_reference_id: row.id,
       p_meta: { pay_method: row.pay_method, net: row.net_php },
     });
+    return true;
   } catch (e) {
     console.error("[starpago] credit failed", e);
     return false;
   }
+}
 
-  return true;
+export async function creditStarpagoDeposit(depositId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const { data: row } = await admin
+    .from("starpago_deposits")
+    .select("*")
+    .eq("id", depositId)
+    .maybeSingle();
+
+  if (!row) return false;
+  if (await depositLedgerExists(admin, row.user_id, depositId)) return false;
+
+  const typed = row as DepositRow;
+
+  if (typed.status === "paid") {
+    return applyDepositWalletCredit(admin, typed);
+  }
+
+  if (typed.status !== "pending" || typed.credited_at) return false;
+
+  const now = new Date().toISOString();
+  const { data: updated, error: updErr } = await admin
+    .from("starpago_deposits")
+    .update({
+      status: "paid",
+      paid_at: now,
+      credited_at: now,
+    })
+    .eq("id", depositId)
+    .eq("status", "pending")
+    .select("*")
+    .maybeSingle();
+
+  if (updErr || !updated) return false;
+
+  const ok = await applyDepositWalletCredit(admin, updated as DepositRow);
+  if (!ok) {
+    await admin
+      .from("starpago_deposits")
+      .update({
+        status: "pending",
+        paid_at: null,
+        credited_at: null,
+      })
+      .eq("id", depositId)
+      .eq("status", "paid");
+  }
+  return ok;
+}
+
+type QueryPayinData = {
+  merOrderNo?: string;
+  orderNo?: string;
+  orderStatus?: number;
+  message?: string;
+};
+
+export async function queryStarpagoPayin(merOrderNo: string) {
+  const appId = starpagoAppId();
+  if (!appId) throw new Error("not_configured");
+  const data = await starpagoGet<QueryPayinData>(
+    "/api/v2/payment/order/query",
+    { appId, merOrderNo },
+  );
+  return {
+    merOrderNo: data.merOrderNo ?? merOrderNo,
+    orderStatus: Number(data.orderStatus ?? 0),
+    message: data.message ?? null,
+  };
+}
+
+async function syncOneStarpagoDeposit(row: DepositRow): Promise<boolean> {
+  if (!starpagoConfigured() || !row.mer_order_no) return false;
+  if (await depositLedgerExists(createAdminClient(), row.user_id, row.id)) {
+    return false;
+  }
+  try {
+    const queried = await queryStarpagoPayin(row.mer_order_no);
+    if (!isStarpagoPaidStatus(queried.orderStatus)) return false;
+    return creditStarpagoDeposit(row.id);
+  } catch (e) {
+    console.warn("[starpago] deposit query failed", row.id, e);
+    return false;
+  }
+}
+
+/** Poll StarPago for pending pay-ins (fallback when notify is delayed or blocked). */
+export async function syncMemberStarpagoDeposits(
+  userId: string,
+  focusDepositId?: string,
+): Promise<void> {
+  const admin = createAdminClient();
+
+  if (focusDepositId) {
+    const { data: focus } = await admin
+      .from("starpago_deposits")
+      .select("*")
+      .eq("id", focusDepositId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (focus) await syncOneStarpagoDeposit(focus as DepositRow);
+  }
+
+  const { data: pending } = await admin
+    .from("starpago_deposits")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(8);
+
+  for (const row of pending ?? []) {
+    await syncOneStarpagoDeposit(row as DepositRow);
+  }
+
+  const { data: paidNoLedger } = await admin
+    .from("starpago_deposits")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("status", "paid")
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  for (const row of paidNoLedger ?? []) {
+    if (!(await depositLedgerExists(admin, row.user_id, row.id))) {
+      await creditStarpagoDeposit(row.id);
+    }
+  }
 }

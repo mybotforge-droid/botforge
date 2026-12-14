@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
   aggregateWeekEarnings,
@@ -16,8 +17,14 @@ import { TopupSheet } from "@/components/wallet/TopupSheet";
 import { WithdrawSheet } from "@/components/wallet/WithdrawSheet";
 import { AlertDialog } from "@/components/member/AlertDialog";
 import { useMemberWalletRealtime } from "@/lib/use-member-wallet-realtime";
+import {
+  syncMemberDepositsClient,
+  topupReturnDepositId,
+} from "@/lib/sync-member-deposits-client";
 
 export function HomeView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [userId, setUserId] = useState<string | null>(null);
   const [deposit, setDeposit] = useState(0);
   const [withdrawal, setWithdrawal] = useState(0);
@@ -61,6 +68,9 @@ export function HomeView() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
+
+    const returnDepositId = topupReturnDepositId(searchParams);
+    await syncMemberDepositsClient(returnDepositId ?? undefined);
 
     setUserId(user.id);
     setWithdrawTaxExempt(user.app_metadata?.role === "super_admin");
@@ -130,11 +140,17 @@ export function HomeView() {
     } catch {
       setMyTotalBots(0);
     }
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const returnDepositId = topupReturnDepositId(searchParams);
+    if (!returnDepositId) return;
+    router.replace("/home", { scroll: false });
+  }, [searchParams, router]);
 
   useMemberWalletRealtime(userId, () => {
     void load();
