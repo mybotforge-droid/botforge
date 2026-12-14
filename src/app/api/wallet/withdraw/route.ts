@@ -4,8 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { MAX_WITHDRAWAL_PHP, MIN_WITHDRAWAL_PHP } from "@/lib/plans";
 import { clampText } from "@/lib/security/input";
 import {
-  hasActivePaidSubscription,
-  WITHDRAWAL_REQUIRES_ACTIVE_PLAN_MESSAGE,
+  canMemberWithdraw,
+  WITHDRAWAL_REQUIRES_ACTIVE_BOT_MESSAGE,
 } from "@/lib/membership";
 import { walletApply, getWallet, fundWithdrawalBucket, walletTotal } from "@/lib/wallet";
 import { emailWithdrawalAdminNotify } from "@/lib/email";
@@ -36,9 +36,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!(await hasActivePaidSubscription(user.id))) {
+  if (!(await canMemberWithdraw(user.id))) {
     return NextResponse.json(
-      { error: WITHDRAWAL_REQUIRES_ACTIVE_PLAN_MESSAGE },
+      { error: WITHDRAWAL_REQUIRES_ACTIVE_BOT_MESSAGE },
       { status: 403 },
     );
   }

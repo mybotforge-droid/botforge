@@ -32,6 +32,7 @@ import {
   syncMemberDepositsClient,
   topupReturnDepositId,
 } from "@/lib/sync-member-deposits-client";
+import { canWithdrawFromClientSnapshot } from "@/lib/membership";
 
 const LEDGER_PAGE_SIZE = 15;
 
@@ -251,12 +252,20 @@ export function WalletView() {
         .single(),
     ]);
 
-    const paidActive =
-      profile?.plan_slug &&
-      profile.plan_slug !== "trial" &&
-      profile.subscription_ends_at &&
-      new Date(profile.subscription_ends_at).getTime() > Date.now();
-    setCanWithdraw(Boolean(paidActive));
+    const { count: activeBotCount } = await supabase
+      .from("user_bots")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .gt("ends_at", new Date().toISOString());
+
+    setCanWithdraw(
+      canWithdrawFromClientSnapshot({
+        planSlug: profile?.plan_slug,
+        subscriptionEndsAt: profile?.subscription_ends_at,
+        hasActiveUserBot: (activeBotCount ?? 0) > 0,
+      }),
+    );
 
     if (wallet) {
       setDeposit(Number(wallet.deposit_balance));
@@ -544,16 +553,16 @@ export function WalletView() {
       <AlertDialog
         open={withdrawBlockedOpen}
         onClose={() => setWithdrawBlockedOpen(false)}
-        title="Subscription required"
+        title="Active bot required"
         message={
           <>
-            Withdrawals require an active paid subscription.{" "}
+            Withdrawals require an active bot.{" "}
             <Link
-              href="/subscriptions"
+              href="/bots"
               className="font-semibold text-sky-300 underline"
               onClick={() => setWithdrawBlockedOpen(false)}
             >
-              Choose a plan on Subscriptions
+              Open bot showroom
             </Link>
           </>
         }

@@ -43,9 +43,45 @@ export async function getActiveSubscriptionPlanSlug(
   return null;
 }
 
+export const WITHDRAWAL_REQUIRES_ACTIVE_BOT_MESSAGE =
+  "Withdrawals require an active bot. Forge a bot on the Bots tab to unlock payouts.";
+
+/** @deprecated Use WITHDRAWAL_REQUIRES_ACTIVE_BOT_MESSAGE */
 export const WITHDRAWAL_REQUIRES_ACTIVE_PLAN_MESSAGE =
-  "Withdrawals require an active paid subscription. Choose a plan on Subscriptions to unlock payouts.";
+  WITHDRAWAL_REQUIRES_ACTIVE_BOT_MESSAGE;
 
 export async function hasActivePaidSubscription(userId: string): Promise<boolean> {
   return (await getActiveSubscriptionPlanSlug(userId)) != null;
+}
+
+/** At least one bot with status active and ends_at in the future. */
+export async function hasActiveUserBot(userId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const now = new Date().toISOString();
+  const { data } = await admin
+    .from("user_bots")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .gt("ends_at", now)
+    .limit(1)
+    .maybeSingle();
+  return Boolean(data?.id);
+}
+
+export async function canMemberWithdraw(userId: string): Promise<boolean> {
+  if (await hasActivePaidSubscription(userId)) return true;
+  return hasActiveUserBot(userId);
+}
+
+export function canWithdrawFromClientSnapshot(input: {
+  planSlug: string | null | undefined;
+  subscriptionEndsAt: string | null | undefined;
+  hasActiveUserBot: boolean;
+}): boolean {
+  if (input.hasActiveUserBot) return true;
+  if (!input.planSlug || input.planSlug === "trial" || !input.subscriptionEndsAt) {
+    return false;
+  }
+  return new Date(input.subscriptionEndsAt).getTime() > Date.now();
 }

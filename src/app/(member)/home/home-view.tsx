@@ -17,6 +17,7 @@ import { TopupSheet } from "@/components/wallet/TopupSheet";
 import { WithdrawSheet } from "@/components/wallet/WithdrawSheet";
 import { AlertDialog } from "@/components/member/AlertDialog";
 import { useMemberWalletRealtime } from "@/lib/use-member-wallet-realtime";
+import { canWithdrawFromClientSnapshot } from "@/lib/membership";
 import {
   syncMemberDepositsClient,
   topupReturnDepositId,
@@ -88,14 +89,22 @@ export function HomeView() {
         .single(),
     ]);
 
+    const { count: activeBotCount } = await supabase
+      .from("user_bots")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .gt("ends_at", new Date().toISOString());
+
     if (profile) {
       setDisplayName(profile.display_name);
-      const paidActive =
-        profile.plan_slug &&
-        profile.plan_slug !== "trial" &&
-        profile.subscription_ends_at &&
-        new Date(profile.subscription_ends_at).getTime() > Date.now();
-      setCanWithdraw(Boolean(paidActive));
+      setCanWithdraw(
+        canWithdrawFromClientSnapshot({
+          planSlug: profile.plan_slug,
+          subscriptionEndsAt: profile.subscription_ends_at,
+          hasActiveUserBot: (activeBotCount ?? 0) > 0,
+        }),
+      );
     }
 
     if (wallet) {
@@ -193,7 +202,7 @@ export function HomeView() {
         title="Active bot required"
         message={
           <>
-            Withdrawals require an active paid bot.{" "}
+            Withdrawals require an active bot.{" "}
             <Link
               href="/bots"
               className="font-semibold text-brand-accent underline"
