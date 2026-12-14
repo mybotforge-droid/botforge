@@ -45,17 +45,6 @@ export function isPastAccrualTime(date = new Date()): boolean {
   return false;
 }
 
-/** Late cron into the next Manila minute: still accrue for the prior calendar day. */
-export function manilaAccrualDateForScheduledRun(date = new Date()): string {
-  const { hour, minute, dateStr } = getManilaClock(date);
-  if (hour === 0 && minute <= 15) {
-    const start = new Date(`${dateStr}T00:00:00+08:00`);
-    start.setTime(start.getTime() - 24 * 60 * 60 * 1000);
-    return manilaDateString(start);
-  }
-  return dateStr;
-}
-
 export function isVercelCronRequest(request: Request): boolean {
   return request.headers.get("x-vercel-cron") === "1";
 }

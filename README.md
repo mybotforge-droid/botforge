@@ -33,7 +33,7 @@ Apply Supabase migrations. Each member has one public code (`member_code` = `ref
 
 ## Cron (bot daily earnings)
 
-Active bots receive one **daily earnings** ledger entry per calendar day at **11:59 PM Asia/Manila** (`vercel.json` → `59 15 * * *` UTC).
+Active bots receive one **daily earnings** ledger entry per calendar day at **11:59 PM Asia/Manila** (`vercel.json` → `59 15 * * *` UTC). History shows **11:59 PM** on that date (ledger `created_at` is stamped in the DB; cron should fire at that wall time). If a night is missed, backfill with `?accrual_date=YYYY-MM-DD`.
 
 1. Set `CRON_SECRET` in Vercel (and `.env.local` for manual runs). Vercel cron calls send `Authorization: Bearer <CRON_SECRET>` and `x-vercel-cron: 1`.
 2. Deploy so `vercel.json` registers the cron job (avoid a second dashboard cron on a different UTC schedule).

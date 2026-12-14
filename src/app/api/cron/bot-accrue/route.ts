@@ -4,7 +4,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   isPastAccrualTime,
   isVercelCronRequest,
-  manilaAccrualDateForScheduledRun,
   manilaDateString,
 } from "@/lib/bot-accrual";
 
@@ -66,11 +65,7 @@ async function logCronRun(
 export async function POST(request: Request) {
   const overrideDate = parseAccrualDateParam(request);
   const vercelCron = isVercelCronRequest(request);
-  const today =
-    overrideDate ??
-    (vercelCron
-      ? manilaAccrualDateForScheduledRun()
-      : manilaDateString());
+  const today = overrideDate ?? manilaDateString();
 
   let admin: SupabaseClient;
   try {
@@ -91,7 +86,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!overrideDate && !vercelCron && !isPastAccrualTime()) {
+  if (!overrideDate && !isPastAccrualTime()) {
     await logCronRun(admin, today, "skipped_before_time", 0, {
       reason: "before 11:59 PM Asia/Manila",
     });
