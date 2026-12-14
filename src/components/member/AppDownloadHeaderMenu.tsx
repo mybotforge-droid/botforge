@@ -107,7 +107,7 @@ export function AppDownloadHeaderMenu() {
               <a
                 role="menuitem"
                 href={APP_APK_PATH}
-                download="botforge.apk"
+                download="BotForge.apk"
                 onClick={() => setOpen(false)}
                 className="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2.5 text-left text-sm font-semibold text-[var(--color-foreground)] transition hover:bg-[var(--color-muted)]/60"
               >

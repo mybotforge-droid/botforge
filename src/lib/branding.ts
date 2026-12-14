@@ -30,5 +30,5 @@ export const PWA = {
 export const TELEGRAM_COMMUNITY_URL =
   "https://t.me/+DYh_XXgiJrphNDg1" as const;
 
-/** Android package served from `public/botforge.apk`. */
-export const APP_APK_PATH = "/botforge.apk" as const;
+/** Android package served from `public/BotForge.apk`. */
+export const APP_APK_PATH = "/BotForge.apk" as const;

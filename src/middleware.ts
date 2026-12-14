@@ -31,7 +31,7 @@ const PWA_PUBLIC_PATHS = new Set([
   "/sw.js",
   "/manifest.webmanifest",
   "/offline.html",
-  "/botforge.apk",
+  "/BotForge.apk",
 ]);
 
 export async function middleware(request: NextRequest) {
@@ -128,6 +128,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|offline\\.html|botforge\\.apk|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|glb|apk)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|offline\\.html|BotForge\\.apk|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|glb|apk)$).*)",
   ],
 };
