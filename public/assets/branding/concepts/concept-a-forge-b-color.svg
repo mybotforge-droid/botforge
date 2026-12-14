@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">BOTFORGE Forge B — color</title>
+  <defs>
+    <linearGradient id="bf-grad" x1="56" y1="24" x2="200" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22C55E"/>
+      <stop offset="55%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="#020617" rx="32"/>
+  <g fill="url(#bf-grad)">
+    <path d="M 72 48 H 96 V 208 H 72 Z"/>
+    <path d="M 96 48 H 118 C 158 48 170 68 170 86 C 170 106 152 118 118 118 H 96 Z"/>
+    <path d="M 96 118 H 122 C 162 118 178 138 178 170 C 178 200 152 208 122 208 H 96 Z"/>
+    <path d="M 100 40 L 184 32 L 188 48 L 104 56 Z"/>
+    <rect x="122" y="40" width="12" height="20" rx="3"/>
+    <circle cx="112" cy="174" r="7" fill="#020617"/>
+    <circle cx="136" cy="174" r="7" fill="#020617"/>
+  </g>
+</svg>

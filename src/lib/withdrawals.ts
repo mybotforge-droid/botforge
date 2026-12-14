@@ -28,7 +28,7 @@ export function computeWithdrawalTaxAndNet(
   return { tax, net };
 }
 
-export const WITHDRAWAL_PAYOUT_MER_PREFIX = "TVPWD";
+export const WITHDRAWAL_PAYOUT_MER_PREFIX = "MAGWD";
 
 export function isWithdrawalPayoutMerOrderNo(merOrderNo: string): boolean {
   return merOrderNo.startsWith(WITHDRAWAL_PAYOUT_MER_PREFIX);

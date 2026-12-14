@@ -26,7 +26,7 @@ export async function GET(request: Request) {
 
   // Do not use Next.js fetch cache: responses over 2MB cannot be stored and log errors.
   const upstream = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (TvPays cover proxy)" },
+    headers: { "User-Agent": "Mozilla/5.0 (BOTFORGE cover proxy)" },
     redirect: "error",
     cache: "no-store",
   }).catch(() => null);

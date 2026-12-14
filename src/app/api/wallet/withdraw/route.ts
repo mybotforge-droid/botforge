@@ -7,11 +7,13 @@ import {
   hasActivePaidSubscription,
   WITHDRAWAL_REQUIRES_ACTIVE_PLAN_MESSAGE,
 } from "@/lib/membership";
-import { walletApply, getWallet } from "@/lib/wallet";
+import { walletApply, getWallet, fundWithdrawalBucket, walletTotal } from "@/lib/wallet";
 import { emailWithdrawalAdminNotify } from "@/lib/email";
 import {
+  GOTYME_ACCOUNT_RULE_MESSAGE,
+  normalizeGotymeAccount,
   normalizePhMobile,
-  parseStarpagoMemberMethod,
+  parseWithdrawMethod,
   validateGcashPayerName,
 } from "@/lib/starpago";
 import {
@@ -63,10 +65,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const destType = String(body.destination_type ?? "gcash").toLowerCase();
-  if (!parseStarpagoMemberMethod(destType)) {
+  const destType = parseWithdrawMethod(body.destination_type ?? "gcash");
+  if (!destType) {
     return NextResponse.json(
-      { error: "Withdrawals are available to GCash and Maya only" },
+      { error: "Withdrawals are available to GCash, Maya, and GoTyme Bank only" },
       { status: 400 },
     );
   }
@@ -78,18 +80,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: nameErr }, { status: 400 });
   }
 
-  const destNumber = normalizePhMobile(destNumberRaw);
+  const destNumber =
+    destType === "gotyme"
+      ? normalizeGotymeAccount(destNumberRaw)
+      : normalizePhMobile(destNumberRaw);
   if (!destNumber) {
     return NextResponse.json(
-      { error: "Enter a valid Philippine mobile number (09XXXXXXXXX)" },
+      {
+        error:
+          destType === "gotyme"
+            ? `Enter a valid 12-digit GoTyme account number. ${GOTYME_ACCOUNT_RULE_MESSAGE}.`
+            : "Enter a valid Philippine mobile number (09XXXXXXXXX)",
+      },
       { status: 400 },
     );
   }
 
   const wallet = await getWallet(user.id);
-  if (wallet.withdrawal < gross) {
+  if (walletTotal(wallet) < gross) {
     return NextResponse.json(
-      { error: "Insufficient withdrawal balance" },
+      { error: "Insufficient wallet balance" },
+      { status: 400 },
+    );
+  }
+
+  try {
+    await fundWithdrawalBucket(user.id, gross);
+  } catch {
+    return NextResponse.json(
+      { error: "Insufficient wallet balance" },
       { status: 400 },
     );
   }

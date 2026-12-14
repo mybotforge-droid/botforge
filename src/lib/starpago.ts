@@ -23,6 +23,54 @@ export function parseStarpagoMemberMethod(
   return null;
 }
 
+/** Withdrawal destinations: e-wallets plus GoTyme Bank (account number, not mobile). */
+export type WithdrawMethod = StarpagoMemberMethod | "gotyme";
+
+export function parseWithdrawMethod(input: unknown): WithdrawMethod | null {
+  const s = String(input ?? "")
+    .trim()
+    .toLowerCase();
+  if (s === "gcash" || s === "maya" || s === "gotyme") return s;
+  return null;
+}
+
+export function withdrawMethodLabel(method: string): string {
+  if (method === "maya") return "Maya";
+  if (method === "gotyme") return "GoTyme Bank";
+  return "GCash";
+}
+
+/** Payout payMethod for GoTyme (bank transfer). Override via env if StarPago assigns a different code. */
+export const STARPAGO_PAYOUT_PAY_METHOD_GOTYME =
+  process.env.STARPAGO_PAYOUT_PAY_METHOD_GOTYME?.trim() || "PH_DF_BANK";
+
+export const GOTYME_ACCOUNT_MIN_DIGITS = 12;
+export const GOTYME_ACCOUNT_MAX_DIGITS = 12;
+export const GOTYME_ACCOUNT_RULE_MESSAGE =
+  "GoTyme account number is not a mobile number — it must not start with 09";
+
+export function filterGotymeAccountDigits(input: string): string {
+  let digits = input.replace(/\D/g, "").slice(0, GOTYME_ACCOUNT_MAX_DIGITS);
+  if (digits.startsWith("09")) digits = "0";
+  return digits;
+}
+
+export function normalizeGotymeAccount(input: string): string | null {
+  const digits = input.replace(/\D/g, "");
+  if (digits.startsWith("09")) return null;
+  if (digits.length !== GOTYME_ACCOUNT_MIN_DIGITS) return null;
+  return digits;
+}
+
+/** StarPago bank payout `extra.mobile` when account is not a PH mobile. */
+export function gotymePayoutMobileFromAccount(accountNo: string): string {
+  const mobile = normalizePhMobile(accountNo);
+  if (mobile) return mobile;
+  const digits = accountNo.replace(/\D/g, "");
+  const fallback = digits.slice(-11);
+  return fallback || accountNo;
+}
+
 export function starpagoPayMethodFromMember(method: StarpagoMemberMethod): string {
   return method === "maya" ? STARPAGO_PAY_METHOD_MAYA : STARPAGO_PAY_METHOD_GCASH;
 }
@@ -180,7 +228,7 @@ export function starpagoNotifyUrl(): string {
 export function generateMerOrderNo(): string {
   const ts = Date.now().toString(36).toUpperCase();
   const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `TVP${ts}${rand}`.slice(0, 32);
+  return `MAG${ts}${rand}`.slice(0, 32);
 }
 
 export function normalizePhMobile(input: string): string | null {

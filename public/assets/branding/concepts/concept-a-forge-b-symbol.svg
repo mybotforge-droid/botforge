@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">BOTFORGE concept A — Forge B</title>
+  <g id="symbol" fill="#000000">
+    <path d="M 72 48 H 96 V 208 H 72 Z"/>
+    <path d="M 96 48 H 118 C 158 48 170 68 170 86 C 170 106 152 118 118 118 H 96 Z"/>
+    <path d="M 96 118 H 122 C 162 118 178 138 178 170 C 178 200 152 208 122 208 H 96 Z"/>
+    <path d="M 100 40 L 184 32 L 188 48 L 104 56 Z"/>
+    <rect x="122" y="40" width="12" height="20" rx="3"/>
+    <circle cx="112" cy="174" r="7" fill="#FFFFFF"/>
+    <circle cx="136" cy="174" r="7" fill="#FFFFFF"/>
+  </g>
+</svg>

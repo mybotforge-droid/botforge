@@ -96,7 +96,7 @@ export function ConfirmPlanDialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Cancel"
-                className="absolute right-3 top-3 z-10 rounded-full bg-white/10 p-1.5 text-sky-100 hover:bg-white/20"
+                className="absolute right-3 top-3 z-10 rounded-full bg-[var(--color-card)]/10 p-1.5 text-sky-100 hover:bg-[var(--color-card)]/20"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -122,7 +122,7 @@ export function ConfirmPlanDialog({
               {SPARKLES.map((s, i) => (
                 <motion.span
                   key={i}
-                  className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-white"
+                  className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-[var(--color-card)]"
                   style={{ x: s.x, y: s.y, boxShadow: `0 0 8px ${theme.accent}` }}
                   animate={{ opacity: [0, 1, 0], scale: [0.4, 1.3, 0.4] }}
                   transition={{ duration: 2, delay: s.d, repeat: Infinity }}
@@ -246,7 +246,7 @@ export function ConfirmPlanDialog({
                           initial={{ opacity: 0, x: -12 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.15 + i * 0.07 }}
-                          className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2"
+                          className="flex items-center gap-3 rounded-xl border border-white/10 bg-[var(--color-card)]/5 px-3 py-2"
                         >
                           <span
                             className="flex h-7 w-7 items-center justify-center rounded-lg"

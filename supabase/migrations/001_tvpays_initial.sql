@@ -192,12 +192,6 @@ REVOKE ALL ON FUNCTION public.wallet_apply(uuid, public.wallet_bucket, numeric, 
 REVOKE ALL ON FUNCTION public.wallet_apply(uuid, public.wallet_bucket, numeric, text, text, jsonb) FROM anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.wallet_apply(uuid, public.wallet_bucket, numeric, text, text, jsonb) TO service_role;
 
-REVOKE ALL ON FUNCTION public.generate_member_code() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.generate_member_code() FROM anon, authenticated;
-
-REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.handle_new_user() FROM anon, authenticated;
-
 CREATE OR REPLACE FUNCTION public.generate_member_code()
 RETURNS text
 LANGUAGE plpgsql

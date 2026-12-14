@@ -215,7 +215,7 @@ export async function searchMembersForLookup(q: string, excludeId: string) {
   if (term.length < 2) return [];
 
   const admin = createAdminClient();
-  const code = term.replace(/^tvp/i, "");
+  const code = term.replace(/^(mag|tvp)/i, "");
 
   const { data: byProfile } = await admin
     .from("profiles")

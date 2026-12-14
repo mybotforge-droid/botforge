@@ -1,0 +1,1 @@
+App typography: Poppins + Geist Mono (next/font/google — see src/app/layout.tsx).

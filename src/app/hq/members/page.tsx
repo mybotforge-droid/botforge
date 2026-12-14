@@ -7,6 +7,7 @@ import { FilterSelect, SearchBox } from "@/components/hq/controls";
 import { SUBSCRIPTION_PLANS, planBySlug } from "@/lib/plans";
 import { isAllowedAgentStatus, isAllowedPlanSlug } from "@/lib/security/input";
 import { dateTime, php, safeSearch } from "@/lib/hq/format";
+import { stripMemberCodePrefix } from "@/lib/member-id";
 import { getHqTimeContext } from "@/lib/hq/now";
 
 const PAGE_SIZE = 25;
@@ -50,7 +51,7 @@ async function MembersTable({ searchParams }: { searchParams: Promise<Params> })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
   if (q) {
-    const code = q.replace(/^tvp/i, "");
+    const code = stripMemberCodePrefix(q);
     query = query.or(`member_code.ilike.%${code}%,display_name.ilike.%${q}%,referral_code.ilike.%${q}%`);
   }
   const planSlugs = SUBSCRIPTION_PLANS.map((p) => p.slug);

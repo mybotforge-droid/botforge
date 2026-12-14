@@ -1,11 +1,11 @@
 # Run inside Blender (Scripting workspace) or via MCP execute_blender_code.
-# Renders TvPays tier badges to public/assets/plans/{slug}.png
+# Renders BOTFORGE tier badges to public/assets/plans/{slug}.png
 
 import bpy
 import math
 import os
 
-OUT_DIR = r"c:\Users\Oxford\Documents\Cursor Projects\tvpays\public\assets\plans"
+OUT_DIR = r"c:\Users\Oxford\Documents\Cursor Projects\reelmint\public\assets\plans"
 os.makedirs(OUT_DIR, exist_ok=True)
 
 PLANS = [

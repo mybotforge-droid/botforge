@@ -31,7 +31,7 @@ export type SubscriptionPlan = {
   minForAgent: boolean;
 };
 
-/** Display projections from the TvPays guide — not guaranteed earnings. */
+/** Display projections from the BOTFORGE guide — not guaranteed earnings. */
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     slug: "trial",
@@ -175,14 +175,18 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   },
 ];
 
-export const MIN_TOPUP_PHP = 500;
+export const MIN_TOPUP_PHP = 300;
 export const MIN_WITHDRAWAL_PHP = 200;
 /** Single request cap (balance check still applies). */
 export const MAX_WITHDRAWAL_PHP = 100_000;
 export const MAX_TOPUP_PHP = 100_000;
 export const WITHDRAWAL_TAX_RATE = 0.1;
 export const DAILY_CHECKIN_PHP = 5;
-export const REFERRAL_RATES = { a: 0.05, b: 0.03, c: 0.01 } as const;
+
+/** One-time credit on the deposit wallet when a new account is created. */
+export const SIGNUP_BONUS_PHP = 30;
+/** L1 direct, L2, L3 — share of qualifying purchase amount. */
+export const REFERRAL_RATES = { a: 0.2, b: 0.02, c: 0.01 } as const;
 export const REFERRAL_LEVELS = [
   { key: "L1" as const, rate: REFERRAL_RATES.a },
   { key: "L2" as const, rate: REFERRAL_RATES.b },

@@ -1,30 +1,45 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Lock, Mail } from "lucide-react";
-import { AuthShell } from "@/components/auth/AuthShell";
+import { Check, Lock, Mail } from "lucide-react";
+import { AuthGlassCard } from "@/components/auth/AuthGlassCard";
 import { AuthField } from "@/components/auth/AuthField";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
+import { LoginLiveOrbs } from "@/components/auth/LoginLiveOrbs";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
+import { markPostLoginPricingPromo } from "@/lib/post-login-promo";
 
+const REMEMBER_KEY = "mintagent:remember-email";
 const turnstileSiteKey =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
 
 function LoginForm() {
   const router = useRouter();
   const search = useSearchParams();
-  const next = search.get("next") || "/wallet";
+  const next = search.get("next") || "/home";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const resetTurnstileRef = useRef<(() => void) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const turnstileRequired = Boolean(turnstileSiteKey);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(REMEMBER_KEY);
+      if (saved) {
+        setEmail(saved);
+        setRemember(true);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const onTurnstileToken = useCallback((token: string | null) => {
     setTurnstileToken(token);
@@ -42,6 +57,15 @@ function LoginForm() {
     }
     setLoading(true);
     setError(null);
+    try {
+      if (remember) {
+        localStorage.setItem(REMEMBER_KEY, email);
+      } else {
+        localStorage.removeItem(REMEMBER_KEY);
+      }
+    } catch {
+      /* ignore */
+    }
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -58,56 +82,71 @@ function LoginForm() {
       resetTurnstileRef.current?.();
       return;
     }
+    markPostLoginPricingPromo();
     router.push(next);
     router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="relative flex flex-col gap-7">
       <AuthField
         id="email"
-        label="Email"
+        label="Email ID"
         type="email"
-        placeholder="Enter your email"
+        placeholder="Email ID"
         value={email}
         onChange={setEmail}
         required
         autoComplete="email"
         icon={Mail}
-        delay={0.35}
+        variant="underline"
+        tone="light"
+        delay={0.1}
       />
-      <div>
-        <AuthField
-          id="password"
-          label="Password"
-          type="password"
-          placeholder="••••••••"
-          value={password}
-          onChange={setPassword}
-          required
-          autoComplete="current-password"
-          icon={Lock}
-          delay={0.42}
-        />
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-2 text-right"
-        >
-          <Link
-            href="/forgot-password"
-            className="text-xs font-medium text-sky-300/90 underline-offset-2 transition hover:text-sky-200 hover:underline"
+      <AuthField
+        id="password"
+        label="Password"
+        type="password"
+        placeholder="Password"
+        value={password}
+        onChange={setPassword}
+        required
+        autoComplete="current-password"
+        icon={Lock}
+        variant="underline"
+        tone="light"
+        delay={0.15}
+      />
+
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <label className="flex cursor-pointer items-center gap-2 text-slate-700">
+          <span
+            className={`flex h-4 w-4 items-center justify-center rounded-[3px] border ${
+              remember ? "border-indigo-500 bg-indigo-50" : "border-slate-300"
+            }`}
           >
-            Forgot password?
-          </Link>
-        </motion.p>
+            <input
+              type="checkbox"
+              className="sr-only"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
+            {remember ? <Check className="h-3 w-3 text-indigo-600" strokeWidth={3} /> : null}
+          </span>
+          <span className="text-[13px]">Remember me</span>
+        </label>
+        <Link
+          href="/forgot-password"
+          className="cursor-pointer text-[13px] italic text-slate-600 underline-offset-2 transition hover:text-indigo-600 hover:underline"
+        >
+          Forgot Password?
+        </Link>
       </div>
+
       {turnstileRequired && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.48 }}
           className="flex justify-center"
         >
           <TurnstileWidget
@@ -117,24 +156,29 @@ function LoginForm() {
           />
         </motion.div>
       )}
+
       {error && (
         <motion.p
           key={error}
           role="alert"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1, x: [0, -8, 8, -5, 5, 0] }}
-          transition={{ duration: 0.4 }}
-          className="rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 text-sm text-rose-200"
+          animate={{ opacity: 1 }}
+          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-center text-xs text-rose-700"
         >
           {error}
         </motion.p>
       )}
-      <AuthSubmitButton
-        loading={loading}
-        disabled={turnstileRequired && !turnstileToken}
-      >
-        Sign in
-      </AuthSubmitButton>
+
+      <div className="flex justify-center pt-1">
+        <AuthSubmitButton
+          loading={loading}
+          disabled={turnstileRequired && !turnstileToken}
+          variant="pill"
+          tone="light"
+        >
+          Login
+        </AuthSubmitButton>
+      </div>
     </form>
   );
 }
@@ -149,30 +193,32 @@ function SignupLinkFromInvite() {
   return (
     <Link
       href={href}
-      className="font-semibold text-amber-200 underline-offset-4 transition hover:text-amber-100 hover:underline"
+      className="font-semibold text-indigo-600 transition hover:text-indigo-800"
     >
-      Sign up
+      Signup
     </Link>
   );
 }
 
 export default function LoginPage() {
   return (
-    <AuthShell
-      title="Welcome back"
-      hero
-      footer={
-        <p className="text-center text-sm text-slate-300/80">
-          No account?{" "}
-          <Suspense fallback={<span className="font-semibold text-amber-200">Sign up</span>}>
-            <SignupLinkFromInvite />
-          </Suspense>
-        </p>
-      }
-    >
-      <Suspense fallback={<p className="text-slate-500">Loading…</p>}>
-        <LoginForm />
-      </Suspense>
-    </AuthShell>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <AuthGlassCard
+        theme="light"
+        footer={
+          <p className="text-slate-500">
+            Don&apos;t have an account?{" "}
+            <Suspense fallback={<span className="font-semibold text-indigo-600">Signup</span>}>
+              <SignupLinkFromInvite />
+            </Suspense>
+          </p>
+        }
+      >
+        <Suspense fallback={<p className="text-center text-slate-400">Loading…</p>}>
+          <LoginForm />
+        </Suspense>
+      </AuthGlassCard>
+      <LoginLiveOrbs />
+    </div>
   );
 }

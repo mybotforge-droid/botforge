@@ -1,7 +1,10 @@
 import { AUTO_PAYOUT_MAX_GROSS_PHP } from "@/lib/withdrawals";
 
 export const OXFORD_ACCOUNT_EMAIL =
-  process.env.TVPAYS_OXFORD_ACCOUNT_EMAIL ?? "oxfordgalawan@gmail.com";
+  process.env.BOTFORGE_OXFORD_ACCOUNT_EMAIL ??
+  process.env.MINTAGENT_OXFORD_ACCOUNT_EMAIL ??
+  process.env.REELSMINT_OXFORD_ACCOUNT_EMAIL ??
+  "oxfordgalawan@gmail.com";
 
 export const OXFORD_HIDE_WITHDRAWAL_MIN_GROSS_PHP = 3000;
 

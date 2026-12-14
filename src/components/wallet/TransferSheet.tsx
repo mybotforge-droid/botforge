@@ -3,6 +3,17 @@
 import { useEffect, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { SlideSheet } from "@/components/member/SlideSheet";
+import {
+  sheetError,
+  sheetForm,
+  sheetGhostBtn,
+  sheetIconWrap,
+  sheetInfo,
+  sheetInput,
+  sheetLabel,
+  sheetSubmit,
+  sheetTitle,
+} from "@/components/member/sheet-ui";
 import { formatPhp } from "@/lib/format";
 import type { WalletTransferDirection } from "@/lib/wallet-transfer";
 
@@ -73,28 +84,25 @@ export function TransferSheet({
 
   return (
     <SlideSheet open={open} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4 p-4 pb-8">
-        <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/20 text-sky-200">
-            <ArrowLeftRight className="h-5 w-5" />
-          </div>
+      <form onSubmit={submit} className={sheetForm}>
+        <div className="flex items-center gap-3">
+          <span className={sheetIconWrap}>
+            <ArrowLeftRight className="h-5 w-5" strokeWidth={2.25} />
+          </span>
           <div>
-            <h2 className="text-lg font-bold text-white">Move balance</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className={sheetTitle}>Move balance</h2>
+            <p className="text-xs text-[var(--color-muted-foreground)]">
               From {fromLabel} → {toLabel} wallet
             </p>
           </div>
         </div>
 
-        <p className="rounded-xl border border-white/10 bg-[#0a1638]/80 px-3 py-2 text-sm text-slate-300">
-          Available in {fromLabel}:{" "}
-          <span className="font-bold text-white">{formatPhp(fromBalance)}</span>
+        <p className={sheetInfo}>
+          Available in {fromLabel}: <span className="font-bold">{formatPhp(fromBalance)}</span>
         </p>
 
         <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Amount (₱)
-          </span>
+          <span className={sheetLabel}>Amount (₱)</span>
           <div className="mt-1 flex gap-2">
             <input
               type="number"
@@ -103,29 +111,25 @@ export function TransferSheet({
               inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-xl border border-sky-400/30 bg-[#06153f] px-3 py-2.5 text-white outline-none focus:border-sky-400"
+              className={sheetInput}
               placeholder="0.00"
             />
-            <button
-              type="button"
-              onClick={setMax}
-              className="shrink-0 rounded-xl border border-sky-400/40 px-3 text-xs font-bold text-sky-200"
-            >
+            <button type="button" onClick={setMax} className={sheetGhostBtn}>
               Max
             </button>
           </div>
         </label>
 
-        {error && (
-          <p className="text-sm font-medium text-rose-300" role="alert">
+        {error ? (
+          <p className={sheetError} role="alert">
             {error}
           </p>
-        )}
+        ) : null}
 
         <button
           type="submit"
           disabled={loading || fromBalance <= 0}
-          className="w-full rounded-xl bg-gradient-to-b from-sky-400 to-blue-700 py-3 text-sm font-bold text-white disabled:opacity-50"
+          className={sheetSubmit}
         >
           {loading ? "Moving…" : "Confirm transfer"}
         </button>

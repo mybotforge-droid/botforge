@@ -200,11 +200,11 @@ export function SubscriptionsView() {
       <MemberHeader />
       <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
         {activePlanName && (
-          <p className="mb-2 rounded-xl border border-emerald-400/35 bg-emerald-950/40 px-3 py-2 text-center text-xs text-emerald-100/90">
+          <p className="mb-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-center text-xs text-indigo-900/90">
             Your membership tier:{" "}
-            <span className="font-bold text-emerald-200">{activePlanName}</span>
+            <span className="font-bold text-indigo-700">{activePlanName}</span>
             {isPreviousTier && plan.slug !== activePlanSlug && (
-              <span className="mt-1 block text-[10px] text-sky-200/70">
+              <span className="mt-1 block text-[10px] text-[var(--color-muted-foreground)]">
                 This plan is in My Packages as a previous activation, not your
                 current tier.
               </span>
@@ -344,7 +344,7 @@ export function SubscriptionsView() {
                 )}
               </ul>
               </GlassPanel>
-              <p className="mt-2 text-center text-[10px] text-slate-500">
+              <p className="mt-2 text-center text-[10px] text-[var(--color-muted-foreground)]">
                 *Displayed projections, not guaranteed earnings.
               </p>
             </motion.div>
@@ -360,10 +360,10 @@ export function SubscriptionsView() {
           }
           className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-bold uppercase tracking-wide text-white disabled:opacity-60 ${
             isCurrentPlan
-              ? "border border-emerald-400/40 bg-emerald-950/50 text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.25)]"
+              ? "border border-indigo-300 bg-indigo-50 text-indigo-800 shadow-[0_0_16px_rgba(99,102,241,0.15)]"
               : isPreviousTier
-                ? "border border-amber-400/35 bg-amber-950/45 text-amber-100"
-                : "bg-gradient-to-r from-sky-400 to-blue-600 shadow-[0_0_24px_rgba(0,150,255,0.45)]"
+                ? "border border-amber-300 bg-amber-50 text-amber-900"
+                : "bg-gradient-to-r from-indigo-600 to-violet-600 shadow-[0_0_24px_rgba(79,70,229,0.3)]"
           }`}
         >
           {isFree(plan)
@@ -376,18 +376,18 @@ export function SubscriptionsView() {
                   ? "Processing…"
                   : "Choose Plan"}
           {!isCurrentPlan && !isPreviousTier && !isFree(plan) && (
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-card)]/20">
               <ArrowRight className="h-4 w-4" />
             </span>
           )}
         </motion.button>
         {isCurrentPlan && (
-          <p className="mt-1.5 text-center text-[10px] text-slate-500">
+          <p className="mt-1.5 text-center text-[10px] text-[var(--color-muted-foreground)]">
             Active — cannot be extended. Swipe to another tier to upgrade.
           </p>
         )}
         {isPreviousTier && activePlanName && (
-          <p className="mt-1.5 text-center text-[10px] text-slate-500">
+          <p className="mt-1.5 text-center text-[10px] text-[var(--color-muted-foreground)]">
             Already activated once. Current tier: {activePlanName}. Swipe to a
             higher plan to upgrade.
           </p>

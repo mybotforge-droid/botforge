@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { withdrawMethodLabel } from "@/lib/starpago";
 
 function resendClient(): Resend | null {
   const key = process.env.RESEND_API_KEY?.trim();
@@ -7,10 +8,10 @@ function resendClient(): Resend | null {
 }
 
 function fromAddress(): string {
-  return process.env.RESEND_FROM?.trim() || "TvPays <onboarding@resend.dev>";
+  return process.env.RESEND_FROM?.trim() || "BOTFORGE <onboarding@resend.dev>";
 }
 
-/** Only withdrawal ops alerts use Resend in-app. */
+/** Withdrawal ops alerts + member password reset (see send-member.ts). */
 function withdrawalNotifyTo(): string {
   return (
     process.env.WITHDRAWAL_NOTIFY_EMAIL?.trim() || "paytv480@gmail.com"
@@ -61,12 +62,11 @@ export type WithdrawalAdminNotifyInput = {
 export async function emailWithdrawalAdminNotify(
   input: WithdrawalAdminNotifyInput,
 ): Promise<void> {
-  const destLabel =
-    input.destinationType === "maya" ? "Maya" : "GCash";
+  const destLabel = withdrawMethodLabel(input.destinationType);
   const member = input.memberEmail?.trim() || "(no email on account)";
 
   await sendWithdrawalNotifyEmail({
-    subject: `TvPays — withdrawal request ₱${input.net.toFixed(2)} net`,
+    subject: `BOTFORGE — withdrawal request ₱${input.net.toFixed(2)} net`,
     html: `
       <p>A member submitted a withdrawal request.</p>
       <ul>

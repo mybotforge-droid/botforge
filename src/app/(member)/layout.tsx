@@ -1,7 +1,8 @@
 import { PhoneFrame } from "@/components/PhoneFrame";
-import { BottomNav } from "@/components/member/BottomNav";
+import { MintBottomNav } from "@/components/mint/MintBottomNav";
 import { ImmersiveWatchProvider } from "@/components/member/ImmersiveWatchContext";
 import { MemberMotionConfig } from "@/components/member/MemberMotionConfig";
+import { PostLoginPromoHost } from "@/components/member/PostLoginPromoHost";
 import { TabTransition } from "@/components/member/TabTransition";
 
 export default function MemberLayout({
@@ -16,7 +17,8 @@ export default function MemberLayout({
           <div className="flex min-h-0 flex-1 flex-col">
             <TabTransition>{children}</TabTransition>
           </div>
-          <BottomNav />
+          <MintBottomNav />
+          <PostLoginPromoHost />
         </MemberMotionConfig>
       </ImmersiveWatchProvider>
     </PhoneFrame>

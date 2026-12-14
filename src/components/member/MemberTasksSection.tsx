@@ -23,7 +23,7 @@ function PlanTaskRow({ task }: { task: PlanPackageTask }) {
     <GlassCard className="p-3">
       <div className="flex items-start gap-3">
         {task.done ? (
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-accent" />
         ) : (
           <Circle className="mt-0.5 h-5 w-5 shrink-0 text-sky-500/70" />
         )}
@@ -42,7 +42,7 @@ function PlanTaskRow({ task }: { task: PlanPackageTask }) {
           </p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-300"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -85,7 +85,7 @@ function GlobalTaskRow({
     <GlassCard className="p-3">
       <div className="flex items-start gap-3">
         {task.done ? (
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-accent" />
         ) : (
           <Circle className="mt-0.5 h-5 w-5 shrink-0 text-sky-500/70" />
         )}
@@ -94,7 +94,7 @@ function GlobalTaskRow({
           <p className="text-xs text-slate-400">{task.description}</p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-300"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -199,7 +199,7 @@ export function MemberTasksSection({ data, onCheckin, checkinLoading }: Props) {
         ))}
       </ul>
 
-      <p className="mt-3 text-center text-[10px] text-slate-500">
+      <p className="mt-3 text-center text-[10px] text-[var(--color-muted-foreground)]">
         *Displayed projections, not guaranteed earnings.
       </p>
     </section>

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ChevronLeft, ChevronRight, Inbox } from "lucide-react";
 import { humanize } from "@/lib/hq/format";
+import { formatMemberId } from "@/lib/member-id";
 
 export function PageHeader({
   title,
@@ -318,7 +319,9 @@ export function MemberCell({
       )}
       <span className="min-w-0">
         <span className="block truncate font-medium text-slate-100">{name || "Unnamed"}</span>
-        <span className="block truncate font-mono text-[11px] text-slate-500">TVP{code ?? "—"}</span>
+        <span className="block truncate font-mono text-[11px] text-slate-500">
+          {formatMemberId(code)}
+        </span>
       </span>
     </span>
   );

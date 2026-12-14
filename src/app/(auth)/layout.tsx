@@ -1,5 +1,5 @@
-import { PhoneFrame } from "@/components/PhoneFrame";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return <PhoneFrame>{children}</PhoneFrame>;
+  return <AuthFrame>{children}</AuthFrame>;
 }

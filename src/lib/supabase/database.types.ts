@@ -39,6 +39,141 @@ export type Database = {
         };
         Relationships: [];
       };
+      bot_avatars: {
+        Row: {
+          created_at: string;
+          id: string;
+          image_url: string;
+          is_active: boolean;
+          name: string;
+          sort_order: number;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          image_url: string;
+          is_active?: boolean;
+          name: string;
+          sort_order?: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          image_url?: string;
+          is_active?: boolean;
+          name?: string;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
+      bot_types: {
+        Row: {
+          created_at: string;
+          daily_earnings: number;
+          description: string;
+          duration_days: number;
+          icon: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          price: number;
+          skills: Json;
+          slug: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          daily_earnings: number;
+          description?: string;
+          duration_days?: number;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          price: number;
+          skills?: Json;
+          slug: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          daily_earnings?: number;
+          description?: string;
+          duration_days?: number;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          price?: number;
+          skills?: Json;
+          slug?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      bot_accrual_cron_runs: {
+        Row: {
+          accrued_count: number;
+          created_at: string;
+          detail: Json;
+          id: string;
+          manila_date: string;
+          status: string;
+        };
+        Insert: {
+          accrued_count?: number;
+          created_at?: string;
+          detail?: Json;
+          id?: string;
+          manila_date: string;
+          status: string;
+        };
+        Update: {
+          accrued_count?: number;
+          created_at?: string;
+          detail?: Json;
+          id?: string;
+          manila_date?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
+      earnings_transactions: {
+        Row: {
+          amount: number;
+          bot_id: string;
+          created_at: string;
+          description: string | null;
+          id: string;
+          reference: string | null;
+          transaction_type: string;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          bot_id: string;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          reference?: string | null;
+          transaction_type: string;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          bot_id?: string;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          reference?: string | null;
+          transaction_type?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       agent_applications: {
         Row: {
           created_at: string;
@@ -159,11 +294,66 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_bots: {
+        Row: {
+          accrued_days: number;
+          avatar_id: string;
+          bot_name: string;
+          bot_type_id: string;
+          created_at: string;
+          daily_earnings_snapshot: number;
+          duration_days_snapshot: number;
+          ends_at: string;
+          id: string;
+          last_accrued_on: string | null;
+          normalized_bot_name: string;
+          purchase_price: number;
+          status: Database["public"]["Enums"]["user_bot_status"];
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          accrued_days?: number;
+          avatar_id: string;
+          bot_name: string;
+          bot_type_id: string;
+          created_at?: string;
+          daily_earnings_snapshot: number;
+          duration_days_snapshot: number;
+          ends_at: string;
+          id?: string;
+          last_accrued_on?: string | null;
+          normalized_bot_name: string;
+          purchase_price: number;
+          status?: Database["public"]["Enums"]["user_bot_status"];
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          accrued_days?: number;
+          avatar_id?: string;
+          bot_name?: string;
+          bot_type_id?: string;
+          created_at?: string;
+          daily_earnings_snapshot?: number;
+          duration_days_snapshot?: number;
+          ends_at?: string;
+          id?: string;
+          last_accrued_on?: string | null;
+          normalized_bot_name?: string;
+          purchase_price?: number;
+          status?: Database["public"]["Enums"]["user_bot_status"];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           ads_points: number;
           agent_status: Database["public"]["Enums"]["agent_status"];
           avatar_url: string | null;
+          city_municipality: string | null;
           created_at: string;
           display_name: string | null;
           drama_access_ends_at: string | null;
@@ -172,6 +362,7 @@ export type Database = {
           level: number;
           member_code: string;
           plan_slug: string;
+          province: string | null;
           referral_code: string;
           referred_by: string | null;
           subscription_ends_at: string | null;
@@ -183,6 +374,7 @@ export type Database = {
           ads_points?: number;
           agent_status?: Database["public"]["Enums"]["agent_status"];
           avatar_url?: string | null;
+          city_municipality?: string | null;
           created_at?: string;
           display_name?: string | null;
           drama_access_ends_at?: string | null;
@@ -191,6 +383,7 @@ export type Database = {
           level?: number;
           member_code: string;
           plan_slug?: string;
+          province?: string | null;
           referral_code: string;
           referred_by?: string | null;
           subscription_ends_at?: string | null;
@@ -202,6 +395,7 @@ export type Database = {
           ads_points?: number;
           agent_status?: Database["public"]["Enums"]["agent_status"];
           avatar_url?: string | null;
+          city_municipality?: string | null;
           created_at?: string;
           display_name?: string | null;
           drama_access_ends_at?: string | null;
@@ -210,6 +404,7 @@ export type Database = {
           level?: number;
           member_code?: string;
           plan_slug?: string;
+          province?: string | null;
           referral_code?: string;
           referred_by?: string | null;
           subscription_ends_at?: string | null;
@@ -444,7 +639,25 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      accrue_all_user_bots: {
+        Args: { p_accrual_date: string };
+        Returns: Json;
+      };
+      accrue_user_bot: {
+        Args: { p_accrual_date: string; p_bot_id: string };
+        Returns: Database["public"]["Tables"]["user_bots"]["Row"];
+      };
       generate_member_code: { Args: Record<string, never>; Returns: string };
+      purchase_user_bot: {
+        Args: {
+          p_avatar_id: string;
+          p_bot_id: string;
+          p_bot_name: string;
+          p_bot_type_id: string;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
       wallet_apply: {
         Args: {
           p_bucket: Database["public"]["Enums"]["wallet_bucket"];
@@ -462,6 +675,7 @@ export type Database = {
       deposit_status: "pending" | "paid" | "failed" | "expired";
       drama_renewal_period: "week" | "month" | "year";
       wallet_bucket: "deposit" | "spending" | "withdrawal";
+      user_bot_status: "active" | "paused" | "completed" | "inactive";
       withdrawal_status:
         | "pending"
         | "processing"

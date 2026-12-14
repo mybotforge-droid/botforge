@@ -20,23 +20,50 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     const supabase = createClient();
+    let cancelled = false;
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
+      if (cancelled) return;
       if (event === "PASSWORD_RECOVERY" || session) {
         setReady(true);
         setChecking(false);
       }
     });
 
-    void supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        setReady(true);
-      }
-      setChecking(false);
-    });
+    void (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const tokenHash = params.get("token_hash");
+      const type = params.get("type");
 
-    return () => subscription.unsubscribe();
+      if (tokenHash && type === "recovery") {
+        const { error: otpErr } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: "recovery",
+        });
+        if (cancelled) return;
+        window.history.replaceState(null, "", "/reset-password");
+        if (otpErr) {
+          setReady(false);
+          setChecking(false);
+          return;
+        }
+        setReady(true);
+        setChecking(false);
+        return;
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (session) setReady(true);
+      setChecking(false);
+    })();
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
   }, []);
 
   async function onSubmit(e: React.FormEvent) {
@@ -58,16 +85,16 @@ export default function ResetPasswordPage() {
       setError(err.message);
       return;
     }
-    router.push("/wallet");
+    router.push("/home");
     router.refresh();
   }
 
   return (
     <AuthShell
       title="New password"
-      subtitle="Choose a strong password for your TvPays account"
+      subtitle="Choose a strong password for your BOTFORGE account"
       footer={
-        <p className="text-center text-sm text-slate-400">
+        <p className="text-center text-sm text-[var(--color-muted-foreground)]">
           <Link
             href="/login"
             className="font-medium text-sky-300 underline-offset-2 hover:underline"
@@ -78,7 +105,7 @@ export default function ResetPasswordPage() {
       }
     >
       {checking ? (
-        <p className="text-sm text-slate-500">Verifying reset link…</p>
+        <p className="text-sm text-[var(--color-muted-foreground)]">Verifying reset link…</p>
       ) : !ready ? (
         <motion.div
           initial={{ opacity: 0 }}

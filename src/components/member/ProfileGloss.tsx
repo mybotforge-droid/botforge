@@ -10,10 +10,10 @@ export const TONES: Record<
   { tile: string; icon: string; row: string; glow: string }
 > = {
   blue: {
-    tile: "from-[#5ab8ff] to-[#1546c9]",
+    tile: "from-blue-500 to-indigo-700",
     icon: "text-white",
-    row: "border-sky-400/45",
-    glow: "rgba(56,150,255,0.55)",
+    row: "border-indigo-500/25",
+    glow: "rgba(79,70,229,0.4)",
   },
   gold: {
     tile: "from-[#ffd85a] to-[#b86a00]",
@@ -28,10 +28,10 @@ export const TONES: Record<
     glow: "rgba(167,139,250,0.55)",
   },
   green: {
-    tile: "from-[#5ef08f] to-[#0e8a3e]",
+    tile: "from-indigo-500 to-violet-800",
     icon: "text-white",
-    row: "border-emerald-400/45",
-    glow: "rgba(52,211,153,0.55)",
+    row: "border-indigo-400/35",
+    glow: "rgba(99,102,241,0.45)",
   },
   magenta: {
     tile: "from-[#ff7ac6] to-[#b0136e]",
@@ -40,10 +40,10 @@ export const TONES: Record<
     glow: "rgba(236,72,153,0.55)",
   },
   slate: {
-    tile: "from-[#5b6b8c] to-[#1a2236]",
+    tile: "from-slate-500 to-slate-900",
     icon: "text-white",
-    row: "border-slate-400/40",
-    glow: "rgba(148,163,184,0.45)",
+    row: "border-[var(--color-border)]",
+    glow: "rgba(148,163,184,0.35)",
   },
   red: {
     tile: "from-[#ff6b7d] to-[#9b1030]",
@@ -66,14 +66,14 @@ export function GlossIcon({
   const t = TONES[tone];
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/40 bg-gradient-to-b ${t.tile} ${size}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-b ${t.tile} ${size}`}
       style={{
-        boxShadow: `0 0 12px ${t.glow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -4px 6px rgba(0,0,0,0.3)`,
+        boxShadow: `0 0 12px ${t.glow}, inset 0 2px 3px rgba(255,255,255,0.25), inset 0 -4px 6px rgba(0,0,0,0.35)`,
       }}
     >
-      <div className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-t-lg bg-gradient-to-b from-white/40 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-t-lg bg-gradient-to-b from-white/25 to-transparent" />
       <Icon
-        className={`relative h-5 w-5 fill-white/25 drop-shadow ${t.icon}`}
+        className={`relative h-5 w-5 fill-white/20 drop-shadow ${t.icon}`}
         strokeWidth={2.2}
       />
     </div>
@@ -84,7 +84,7 @@ export function GlossIcon({
 export function GlossPanel({
   children,
   className = "",
-  border = "border-sky-400/45",
+  border = "border-[var(--color-border)]",
 }: {
   children: ReactNode;
   className?: string;
@@ -92,13 +92,13 @@ export function GlossPanel({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border bg-gradient-to-b from-[#123480]/75 to-[#071a4a]/85 ${border} ${className}`}
+      className={`mint-glass relative overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--color-card)] to-[var(--color-muted)] ${border} ${className}`}
       style={{
         boxShadow:
-          "0 0 16px rgba(40,120,255,0.22), inset 0 1px 0 rgba(255,255,255,0.22)",
+          "0 0 20px rgba(99,102,241,0.08), inset 0 1px 0 rgba(255,255,255,0.95)",
       }}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-indigo-400/8 to-transparent" />
       <div className="relative">{children}</div>
     </div>
   );

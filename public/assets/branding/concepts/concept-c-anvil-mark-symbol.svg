@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">BOTFORGE concept C — Anvil spark</title>
+  <g id="symbol" fill="#000000">
+    <path fill-rule="evenodd" d="
+      M 48 176 L 208 176 L 184 216 L 72 216 Z
+      M 72 176 L 88 120 L 168 120 L 184 176 Z
+      M 112 120 L 120 72 L 136 72 L 144 120 Z
+      M 128 40 L 152 88 L 104 88 Z
+      M 176 56 L 200 72 L 168 88 Z
+    "/>
+  </g>
+</svg>

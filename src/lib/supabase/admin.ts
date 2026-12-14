@@ -11,7 +11,7 @@ export function createAdminClient() {
   });
 }
 
-const PRODUCTION_APP_ORIGIN = "https://tvpays.net";
+const PRODUCTION_APP_ORIGIN = "https://mybotforge.com";
 
 export function appOrigin(): string {
   const url =
@@ -22,6 +22,16 @@ export function appOrigin(): string {
         ? PRODUCTION_APP_ORIGIN
         : "http://localhost:3000");
   return url.replace(/\/$/, "");
+}
+
+/** Public site origin for auth emails and invite links — never localhost. */
+export function publicAppOrigin(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (fromEnv) return fromEnv.replace(/\/$/, "");
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL.replace(/\/$/, "")}`;
+  }
+  return PRODUCTION_APP_ORIGIN;
 }
 
 export function isHqUser(user: {

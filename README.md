@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BOTFORGE
 
-## Getting Started
+Next.js member app for bot activations, wallet, referrals, and HQ operations.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) (redirects to `/home`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy [`.env.example`](.env.example) to `.env.local` and fill in Supabase, payments, and email settings.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Brand assets
 
-## Learn More
+Edit `public/assets/branding/mintagent-logo.png`, then:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+python scripts/build-brand-assets.py
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Apply Supabase migrations. Each member has one public code (`member_code` = `referral_code`) used as Member ID and in invite links (`/signup?ref=`). Legacy `TVP…` / `MAG…` rows are backfilled to the referral code; the UI may still display old `TVP…` as `MAG…` until backfill runs.
 
-## Deploy on Vercel
+## Cron (bot daily earnings)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Active bots receive one **daily earnings** ledger entry per calendar day at **11:59 PM Asia/Manila** (`vercel.json` → `59 15 * * *` UTC).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Set `CRON_SECRET` in Vercel (and `.env.local` for manual runs). Vercel cron calls send `Authorization: Bearer <CRON_SECRET>` and `x-vercel-cron: 1`.
+2. Deploy so `vercel.json` registers the cron job (avoid a second dashboard cron on a different UTC schedule).
+
+**Referral commissions** on bot activations are credited to L1–L3 withdrawal wallets inside `purchase_user_bot` (immediate; idempotent per bot/level). Apply migration `20261215180000_bot_purchase_referral_commissions.sql`.
+
+Manual backfill (bypasses the 23:59 time guard):
+
+```bash
+curl -X POST "https://mybotforge.com/api/cron/bot-accrue?accrual_date=YYYY-MM-DD" \
+  -H "Authorization: Bearer $CRON_SECRET"
+```
+
+Runs are logged in `bot_accrual_cron_runs`.

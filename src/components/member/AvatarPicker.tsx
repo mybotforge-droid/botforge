@@ -36,7 +36,7 @@ async function cleanupOld(userId: string, keep?: string) {
   if (stale.length) await storage.remove(stale);
 }
 
-/** Round avatar with a camera button that opens a crop-and-upload sheet. */
+/** Round avatar — camera opens the file picker; crop sheet after pick; trash removes photo. */
 export function AvatarPicker({ avatarUrl, onChange, size = 74 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [src, setSrc] = useState<string | null>(null);
@@ -47,7 +47,6 @@ export function AvatarPicker({ avatarUrl, onChange, size = 74 }: Props) {
   const [busy, setBusy] = useState<"save" | "remove" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
 
   // Release the object URL whenever the picked file changes or the sheet closes.
@@ -123,10 +122,10 @@ export function AvatarPicker({ avatarUrl, onChange, size = 74 }: Props) {
     }
   }
 
-  function openPicker() {
+  function openFilePicker() {
     setPickError(null);
-    if (avatarUrl) setMenuOpen(true);
-    else inputRef.current?.click();
+    setError(null);
+    inputRef.current?.click();
   }
 
   async function remove() {
@@ -142,10 +141,12 @@ export function AvatarPicker({ avatarUrl, onChange, size = 74 }: Props) {
       void cleanupOld(userId);
       onChange(null);
       setBusy(null);
-      setMenuOpen(false);
     } catch (err) {
       console.error("[avatar] remove failed", err);
-      setError("Couldn't remove your photo. Please try again.");
+      const msg = "Couldn't remove your photo. Please try again.";
+      setError(msg);
+      setPickError(msg);
+      setTimeout(() => setPickError(null), 3500);
       setBusy(null);
     }
   }
@@ -154,11 +155,8 @@ export function AvatarPicker({ avatarUrl, onChange, size = 74 }: Props) {
 
   return (
     <div className="relative shrink-0">
-      <button
-        type="button"
-        onClick={openPicker}
-        aria-label="Change profile photo"
-        className="block rounded-full bg-gradient-to-b from-cyan-300 to-blue-600 p-[3px]"
+      <div
+        className="rounded-full bg-gradient-to-b from-cyan-300 to-blue-600 p-[3px]"
         style={{ boxShadow: "0 0 18px rgba(56,189,248,0.7)" }}
       >
         <span
@@ -177,16 +175,38 @@ export function AvatarPicker({ avatarUrl, onChange, size = 74 }: Props) {
             <User className="h-1/2 w-1/2 fill-sky-200/30 text-sky-100" />
           )}
         </span>
-      </button>
-      <button
-        type="button"
-        onClick={openPicker}
-        aria-label="Upload profile photo"
-        className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white/80 bg-gradient-to-b from-sky-400 to-blue-700"
-        style={{ boxShadow: "inset 0 1px 2px rgba(255,255,255,0.6)" }}
-      >
-        <Camera className="h-3.5 w-3.5 text-white" />
-      </button>
+      </div>
+      <div className="absolute -bottom-0.5 -right-1 flex items-center gap-1">
+        {showPhoto ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              void remove();
+            }}
+            disabled={Boolean(busy)}
+            aria-label="Remove profile photo"
+            className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white/80 bg-gradient-to-b from-rose-400 to-rose-700 disabled:opacity-60"
+            style={{ boxShadow: "inset 0 1px 2px rgba(255,255,255,0.5)" }}
+          >
+            {busy === "remove" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
+            ) : (
+              <Trash2 className="h-3.5 w-3.5 text-white" />
+            )}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={openFilePicker}
+          disabled={Boolean(busy)}
+          aria-label="Upload profile photo"
+          className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white/80 bg-gradient-to-b from-sky-400 to-blue-700 disabled:opacity-60"
+          style={{ boxShadow: "inset 0 1px 2px rgba(255,255,255,0.6)" }}
+        >
+          <Camera className="h-3.5 w-3.5 text-white" />
+        </button>
+      </div>
       <AnimatePresence>
         {pickError && (
           <motion.p
@@ -211,24 +231,6 @@ export function AvatarPicker({ avatarUrl, onChange, size = 74 }: Props) {
       {typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
-            {menuOpen && !src && (
-              <PhotoMenu
-                key="menu"
-                busy={busy === "remove"}
-                error={error}
-                onChange={() => {
-                  setMenuOpen(false);
-                  setError(null);
-                  inputRef.current?.click();
-                }}
-                onRemove={remove}
-                onClose={() => {
-                  if (busy) return;
-                  setMenuOpen(false);
-                  setError(null);
-                }}
-              />
-            )}
             {src && (
               <CropSheet
                 key="crop"
@@ -357,7 +359,7 @@ function CropSheet({
             whileTap={{ rotate: 90, scale: 0.9 }}
             onClick={() => setRotation((rotation + 90) % 360)}
             aria-label="Rotate 90°"
-            className="ml-1 rounded-full border border-sky-300/50 bg-white/10 p-2 text-sky-100"
+            className="ml-1 rounded-full border border-sky-300/50 bg-[var(--color-card)]/10 p-2 text-sky-100"
           >
             <RotateCw className="h-4 w-4" />
           </motion.button>
@@ -397,80 +399,6 @@ function CropSheet({
           </motion.button>
         </div>
 
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function PhotoMenu({
-  busy,
-  error,
-  onChange,
-  onRemove,
-  onClose,
-}: {
-  busy: boolean;
-  error: string | null;
-  onChange: () => void;
-  onRemove: () => void;
-  onClose: () => void;
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return (
-    <motion.div
-      className="fixed inset-0 z-[100] flex items-end justify-center"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      <button
-        type="button"
-        aria-label="Close"
-        className="absolute inset-0 bg-black/70 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Profile photo options"
-        initial={{ y: 60 }}
-        animate={{ y: 0 }}
-        exit={{ y: 60 }}
-        transition={{ type: "spring", damping: 26, stiffness: 320 }}
-        className="relative w-full max-w-[380px] space-y-2 rounded-t-[28px] border-2 border-b-0 border-sky-300/50 bg-gradient-to-b from-[#123480] to-[#06143a] p-4"
-      >
-        <button
-          type="button"
-          onClick={onChange}
-          disabled={busy}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-sky-200/70 bg-gradient-to-r from-sky-400 to-blue-600 text-sm font-bold text-white disabled:opacity-50"
-        >
-          <Camera className="h-4 w-4" />
-          Change photo
-        </button>
-        <button
-          type="button"
-          onClick={onRemove}
-          disabled={busy}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-rose-300/40 bg-rose-500/15 text-sm font-semibold text-rose-200 disabled:opacity-50"
-        >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-          Remove photo
-        </button>
-        {error && <p role="alert" className="text-center text-xs text-rose-300">{error}</p>}
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={busy}
-          className="h-11 w-full text-sm font-semibold text-sky-200/80"
-        >
-          Cancel
-        </button>
       </motion.div>
     </motion.div>
   );

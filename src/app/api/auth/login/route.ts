@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import {
+  backfillDestinationPasswordFromLegacy,
+  isLikelyMissingPasswordHashError,
+} from "@/lib/auth/legacy-password-backfill";
 import { isTurnstileConfigured, verifyTurnstileToken } from "@/lib/turnstile";
 import { clampText, normalizeEmailInput } from "@/lib/security/input";
 
@@ -37,9 +41,39 @@ export async function POST(request: Request) {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  let { error } = await supabase.auth.signInWithPassword({ email, password });
+
+  if (error && isLikelyMissingPasswordHashError(error.message)) {
+    const backfill = await backfillDestinationPasswordFromLegacy(email, password);
+    if (backfill.ok) {
+      ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+    } else if (backfill.reason === "not_configured") {
+      return NextResponse.json(
+        {
+          error:
+            "Server auth migration is not configured. Add SUPABASE_SERVICE_ROLE_KEY (Project Settings → API) or SUPABASE_DB_PASSWORD (database password) to .env.local, then restart the dev server.",
+        },
+        { status: 503 },
+      );
+    } else if (backfill.reason === "legacy_mismatch") {
+      return NextResponse.json(
+        { error: "Invalid email or password." },
+        { status: 401 },
+      );
+    } else if (backfill.reason === "backfill_failed") {
+      return NextResponse.json(
+        {
+          error:
+            "Could not sync your password to the new database. Check SUPABASE_SERVICE_ROLE_KEY or SUPABASE_DB_PASSWORD in .env.local.",
+        },
+        { status: 503 },
+      );
+    }
+  }
+
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 401 });
+    const status = isLikelyMissingPasswordHashError(error.message) ? 503 : 401;
+    return NextResponse.json({ error: error.message }, { status });
   }
 
   return NextResponse.json({ ok: true });

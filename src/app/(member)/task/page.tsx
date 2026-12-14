@@ -1,5 +1,5 @@
-import { TaskView } from "./task-view";
+import { redirect } from "next/navigation";
 
 export default function TaskPage() {
-  return <TaskView />;
+  redirect("/home");
 }

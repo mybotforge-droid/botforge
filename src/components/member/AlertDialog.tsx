@@ -6,43 +6,46 @@ import {
   AlertTriangle,
   CheckCircle2,
   Info,
+  X,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export type AlertTone = "error" | "warning" | "success" | "info";
 
 const TONES: Record<
   AlertTone,
-  { icon: LucideIcon; orb: string; border: string; glow: string; button: string }
+  {
+    icon: LucideIcon;
+    iconWrap: string;
+    iconColor: string;
+    primaryButton: string;
+  }
 > = {
   error: {
     icon: XCircle,
-    orb: "from-[#ff7a8a] to-[#b3122e]",
-    border: "border-rose-300/60",
-    glow: "rgba(244,63,94,0.45)",
-    button: "from-[#ff6b7d] to-[#c0163a] border-rose-200/70",
+    iconWrap: "bg-rose-50",
+    iconColor: "text-rose-500",
+    primaryButton: "bg-rose-500 text-white hover:bg-rose-600",
   },
   warning: {
     icon: AlertTriangle,
-    orb: "from-[#ffd85a] to-[#c26a00]",
-    border: "border-amber-300/60",
-    glow: "rgba(251,191,36,0.45)",
-    button: "from-[#ffc83d] to-[#c77800] border-amber-100/70",
+    iconWrap: "bg-amber-50",
+    iconColor: "text-amber-600",
+    primaryButton: "bg-amber-500 text-white hover:bg-amber-600",
   },
   success: {
     icon: CheckCircle2,
-    orb: "from-[#5ef08f] to-[#0e8a3e]",
-    border: "border-emerald-300/60",
-    glow: "rgba(52,211,153,0.45)",
-    button: "from-[#5ef08f] to-[#109a48] border-emerald-200/70",
+    iconWrap: "bg-emerald-50",
+    iconColor: "text-emerald-600",
+    primaryButton: "bg-emerald-600 text-white hover:bg-emerald-700",
   },
   info: {
     icon: Info,
-    orb: "from-[#5ab8ff] to-[#1546c9]",
-    border: "border-sky-300/60",
-    glow: "rgba(56,150,255,0.45)",
-    button: "from-[#4fb4ff] to-[#1560e8] border-sky-200/70",
+    iconWrap: "bg-indigo-50",
+    iconColor: "text-indigo-600",
+    primaryButton: "bg-violet-600 text-white hover:bg-violet-700",
   },
 };
 
@@ -63,7 +66,7 @@ type Props = {
   secondary?: AlertAction;
 };
 
-/** Centered glossy modal for errors, warnings, confirmations and notices. */
+/** Centered card modal for errors, warnings, confirmations and notices. */
 export function AlertDialog({
   open,
   onClose,
@@ -90,14 +93,14 @@ export function AlertDialog({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="absolute inset-0 z-50 flex items-center justify-center p-6"
+          className="absolute inset-0 z-[90] flex items-center justify-center p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
           <button
             type="button"
-            className="absolute inset-0 bg-black/70 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"
             aria-label="Close"
             onClick={onClose}
           />
@@ -105,59 +108,69 @@ export function AlertDialog({
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="alert-dialog-title"
-            initial={{ scale: 0.9, y: 12 }}
+            initial={{ scale: 0.94, y: 10 }}
             animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.95, y: 8 }}
-            transition={{ type: "spring", damping: 22, stiffness: 320 }}
-            className={`relative w-full max-w-[320px] overflow-hidden rounded-3xl border-2 bg-gradient-to-b from-[#123480] via-[#0a2263] to-[#06143a] px-5 pb-5 pt-7 text-center ${t.border}`}
-            style={{
-              boxShadow: `0 0 30px ${t.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`,
-            }}
+            exit={{ scale: 0.96, y: 6 }}
+            transition={{ type: "spring", damping: 24, stiffness: 340 }}
+            className="relative w-full max-w-[340px] rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] px-6 pb-6 pt-8 text-center shadow-[0_24px_48px_rgba(15,23,42,0.12)]"
           >
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent" />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" strokeWidth={2.25} />
+            </button>
 
             <div
-              className={`relative mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/60 bg-gradient-to-b ${t.orb}`}
-              style={{
-                boxShadow: `0 0 20px ${t.glow}, inset 0 3px 4px rgba(255,255,255,0.55), inset 0 -5px 8px rgba(0,0,0,0.3)`,
-              }}
+              className={cn(
+                "mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full",
+                t.iconWrap,
+              )}
             >
-              <Icon className="h-8 w-8 text-white drop-shadow" strokeWidth={2.4} />
+              <Icon className={cn("h-7 w-7", t.iconColor)} strokeWidth={2.25} />
             </div>
 
             <h2
               id="alert-dialog-title"
-              className="relative text-lg font-extrabold text-white"
+              className="text-lg font-bold text-[var(--color-foreground)]"
             >
               {title}
             </h2>
-            {message && (
-              <div className="relative mt-1.5 text-sm leading-relaxed text-sky-100/85">
+            {message ? (
+              <div className="mt-2 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
                 {message}
               </div>
-            )}
+            ) : null}
 
-            <div className="relative mt-5 flex flex-col gap-2">
+            <div
+              className={cn(
+                "mt-6 flex gap-3",
+                secondary ? "flex-row" : "flex-col",
+              )}
+            >
+              {secondary ? (
+                <button
+                  type="button"
+                  onClick={secondary.onClick}
+                  className="flex-1 cursor-pointer rounded-full border border-[var(--color-border)] bg-[var(--color-card)] py-3 text-sm font-semibold text-[var(--color-foreground)] transition hover:bg-[var(--color-muted)]"
+                >
+                  {secondary.label}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={primary.onClick}
                 autoFocus
-                className={`h-11 rounded-full border bg-gradient-to-b text-sm font-bold uppercase tracking-wide text-white ${t.button}`}
-                style={{
-                  boxShadow: `0 0 14px ${t.glow}, inset 0 1px 0 rgba(255,255,255,0.55)`,
-                }}
+                className={cn(
+                  "cursor-pointer rounded-full py-3 text-sm font-semibold shadow-sm transition",
+                  secondary ? "flex-1" : "w-full",
+                  t.primaryButton,
+                )}
               >
                 {primary.label}
               </button>
-              {secondary && (
-                <button
-                  type="button"
-                  onClick={secondary.onClick}
-                  className="h-11 rounded-full border border-sky-300/40 bg-[#0b1d4d]/80 text-sm font-semibold text-sky-100"
-                >
-                  {secondary.label}
-                </button>
-              )}
             </div>
           </motion.div>
         </motion.div>

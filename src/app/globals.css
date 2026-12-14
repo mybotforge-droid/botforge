@@ -1,23 +1,73 @@
 @import "tailwindcss";
 
 :root {
-  --background: #02040a;
-  --foreground: #e8f4ff;
-  --neon-blue: #00b4ff;
-  --neon-purple: #c026d3;
-  --neon-green: #22c55e;
-  --neon-gold: #fbbf24;
-  --glass-bg: rgba(8, 20, 40, 0.55);
-  --glass-border: rgba(0, 180, 255, 0.35);
+  --brand-blue: #3b82f6;
+  --brand-indigo: #4f46e5;
+  --brand-violet: #7c3aed;
+  --brand-magenta: #ec4899;
+
+  --color-primary: var(--brand-indigo);
+  --color-on-primary: #ffffff;
+  --color-secondary: #f1f5f9;
+  --color-accent: var(--brand-indigo);
+  --color-accent-soft: #6366f1;
+  --color-on-accent: #ffffff;
+  --color-background: #ffffff;
+  --color-foreground: #0f172a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #64748b;
+  --color-border: #e2e8f0;
+  --color-ring: var(--brand-indigo);
+  --color-glow: var(--brand-violet);
+
+  /* Legacy aliases used across views */
+  --mint-bg: var(--color-background);
+  --mint-surface: var(--color-card);
+  --mint-navy: var(--color-foreground);
+  --mint-muted: var(--color-muted-foreground);
+  --mint-primary: var(--color-accent);
+  --mint-primary-soft: rgba(79, 70, 229, 0.12);
+  --mint-shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+  --mint-radius: 1.25rem;
+
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
   --motion-fast: 180ms;
   --motion-normal: 280ms;
+
+  --neon-blue: var(--brand-blue);
+  --neon-purple: var(--brand-violet);
+  --neon-green: #16a34a;
+  --neon-gold: #f59e0b;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(99, 102, 241, 0.18);
+  --brand-gradient: linear-gradient(
+    135deg,
+    var(--brand-blue) 0%,
+    var(--brand-indigo) 42%,
+    var(--brand-violet) 72%,
+    var(--brand-magenta) 100%
+  );
+}
+
+.theme-hq {
+  --background: #02040a;
+  --foreground: #e8f4ff;
+  --glass-bg: rgba(8, 20, 40, 0.55);
+  --glass-border: rgba(0, 180, 255, 0.35);
+  --neon-blue: #00b4ff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-exo);
-  --font-display: var(--font-chakra);
+  --color-mint-primary: var(--mint-primary);
+  --color-mint-navy: var(--mint-navy);
+  --color-mint-muted: var(--mint-muted);
+  --font-sans: var(--font-poppins);
+  --font-display: var(--font-poppins);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -30,13 +80,108 @@ body {
 }
 
 body {
-  font-family: var(--font-exo), system-ui, sans-serif;
+  font-family: var(--font-poppins), system-ui, sans-serif;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-chakra), var(--font-exo), system-ui, sans-serif;
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.member-ambient {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.mint-bg {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.mint-card {
+  border-radius: var(--mint-radius);
+  background: var(--mint-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--mint-shadow);
+}
+
+.text-brand-accent {
+  color: var(--color-accent);
+}
+
+.bg-brand-gradient {
+  background-image: var(--brand-gradient);
+}
+
+/* Bottom sheets: home indicator (iOS) + min padding on Android */
+.sheet-safe-bottom {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.my-bots-surface {
+  --mybots-bg: #f3f6fc;
+  --mybots-card: #ffffff;
+  --mybots-text: #17233d;
+  --mybots-muted: #71829f;
+  --mybots-border: #dbe5f2;
+  --mybots-accent-panel: #f0edff;
+  --mybots-success: #16c784;
+  background: var(--mybots-bg);
+  color: var(--mybots-text);
+}
+
+.my-bots-card {
+  border-radius: 1rem;
+  background: var(--mybots-card);
+  border: 1px solid var(--mybots-border);
+  box-shadow: 0 8px 28px rgba(23, 35, 61, 0.06);
+}
+
+.mint-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+}
+
+/* Kill Chrome/Safari autofill white box on dark auth inputs */
+.auth-no-autofill:-webkit-autofill,
+.auth-no-autofill:-webkit-autofill:hover,
+.auth-no-autofill:-webkit-autofill:focus,
+.auth-no-autofill:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  transition: background-color 99999s ease-out 0s;
+}
+
+.auth-no-autofill--underline:-webkit-autofill,
+.auth-no-autofill--underline:-webkit-autofill:hover,
+.auth-no-autofill--underline:-webkit-autofill:focus,
+.auth-no-autofill--underline:-webkit-autofill:active {
+  /* Match login glass card — inset shadow overrides Chrome’s pale autofill fill */
+  -webkit-box-shadow: 0 0 0 1000px #0c1632 inset !important;
+  box-shadow: 0 0 0 1000px #0c1632 inset !important;
+  background-color: transparent !important;
+}
+
+.auth-no-autofill--underline-light:-webkit-autofill,
+.auth-no-autofill--underline-light:-webkit-autofill:hover,
+.auth-no-autofill--underline-light:-webkit-autofill:focus,
+.auth-no-autofill--underline-light:-webkit-autofill:active {
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  background-color: transparent !important;
+}
+
+.auth-no-autofill--boxed:-webkit-autofill,
+.auth-no-autofill--boxed:-webkit-autofill:hover,
+.auth-no-autofill--boxed:-webkit-autofill:focus,
+.auth-no-autofill--boxed:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-muted) inset !important;
+  box-shadow: 0 0 0 1000px var(--color-muted) inset !important;
 }
 
 @keyframes ambientPulse {
@@ -52,10 +197,10 @@ h3 {
 @keyframes neonPulse {
   0%,
   100% {
-    box-shadow: 0 0 20px rgba(0, 180, 255, 0.35);
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
   }
   50% {
-    box-shadow: 0 0 32px rgba(0, 180, 255, 0.55);
+    box-shadow: 0 0 32px rgba(124, 58, 237, 0.35);
   }
 }
 
@@ -63,7 +208,25 @@ h3 {
   animation: neonPulse 2s ease-in-out infinite;
 }
 
-/* Halaska orb loaders (21st.dev / halaska-studio) */
+@keyframes balanceRobotFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(3px, -6px, 0) rotate(-2deg);
+  }
+  66% {
+    transform: translate3d(-2px, -3px, 0) rotate(2deg);
+  }
+}
+
+.animate-balance-robot-float {
+  animation: balanceRobotFloat 3.2s ease-in-out infinite;
+  transform-origin: 50% 85%;
+  will-change: transform;
+}
+
 @keyframes halaska-orb-swell {
   0%,
   100% {
@@ -119,7 +282,8 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-neon-pulse {
+  .animate-neon-pulse,
+  .animate-balance-robot-float {
     animation: none;
   }
 
@@ -129,7 +293,6 @@ h3 {
   }
 }
 
-/* Keep everything scrollable (wheel, touch, keyboard) but hide the scrollbars. */
 * {
   scrollbar-width: none;
 }
@@ -138,7 +301,6 @@ h3 {
   display: none;
 }
 
-/* Amount / numeric inputs: hide browser stepper arrows */
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;

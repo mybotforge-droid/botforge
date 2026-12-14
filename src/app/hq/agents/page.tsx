@@ -5,6 +5,7 @@ import { Card, EmptyState, MemberCell, PageHeader, StatusBadge, TableSkeleton, T
 import { AgentActions } from "@/components/hq/actions";
 import { planBySlug } from "@/lib/plans";
 import { dateTime } from "@/lib/hq/format";
+import { formatMemberId } from "@/lib/member-id";
 import { getHqTimeContext } from "@/lib/hq/now";
 
 const STATUSES = ["pending", "approved", "rejected"] as const;
@@ -52,7 +53,8 @@ async function AgentsTable({ searchParams }: { searchParams: Promise<Params> }) 
   if (!rows.length) {
     return <EmptyState icon={BadgeCheck} title={status === "pending" ? "No applications waiting" : "Nothing here yet"} />;
   }
-  const name = (r: Row) => r.profiles?.display_name || `TVP${r.profiles?.member_code ?? ""}`;
+  const name = (r: Row) =>
+    r.profiles?.display_name || formatMemberId(r.profiles?.member_code);
 
   return (
     <>

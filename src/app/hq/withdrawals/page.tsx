@@ -5,6 +5,7 @@ import { Card, EmptyState, MemberCell, PageHeader, Pagination, StatusBadge, Tabl
 import { WithdrawalActions } from "@/components/hq/actions";
 import { SearchBox } from "@/components/hq/controls";
 import { dateTime, php, safeSearch } from "@/lib/hq/format";
+import { formatMemberId } from "@/lib/member-id";
 import { getHqTimeContext } from "@/lib/hq/now";
 import { WITHDRAWAL_LIST_VISIBLE } from "@/lib/withdrawals";
 
@@ -108,7 +109,8 @@ async function WithdrawalsTable({ searchParams }: { searchParams: Promise<Params
     );
   }
 
-  const memberLabel = (r: Row) => r.profiles?.display_name || `TVP${r.profiles?.member_code ?? ""}`;
+  const memberLabel = (r: Row) =>
+    r.profiles?.display_name || formatMemberId(r.profiles?.member_code);
   const dest = (r: Row) => `${r.destination_type} · ${r.destination_number} (${r.destination_name})`;
   const totalNet = rows.reduce((s, r) => s + Number(r.net_amount), 0);
 

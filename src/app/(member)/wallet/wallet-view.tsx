@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import {
   ChevronRight,
-  MoreVertical,
   Play,
   Video,
   UserPlus,
@@ -13,14 +12,10 @@ import {
   Star,
 } from "lucide-react";
 import { MemberHeader } from "@/components/member/MemberHeader";
-import {
-  DepositIconArt,
-  WithdrawIconArt,
-} from "@/components/member/WalletIconArt";
+import { DepositIconArt } from "@/components/member/WalletIconArt";
 import { TopupSheet } from "@/components/wallet/TopupSheet";
-import { TransferSheet } from "@/components/wallet/TransferSheet";
 import { WithdrawSheet } from "@/components/wallet/WithdrawSheet";
-import type { WalletTransferDirection } from "@/lib/wallet-transfer";
+import { walletTotal } from "@/lib/wallet";
 import { AlertDialog } from "@/components/member/AlertDialog";
 import { formatPhp } from "@/lib/format";
 import {
@@ -88,6 +83,7 @@ const entryMeta: Record<
   },
   daily_checkin: { label: "Daily Check-in", icon: Star, orb: ORBS.blue },
   starpago_deposit: { label: "Top up", icon: Star, orb: ORBS.blue },
+  signup_bonus: { label: "Sign-up bonus", icon: Star, orb: ORBS.green },
   plan_purchase: { label: "Plan purchase", icon: Trophy, orb: ORBS.orange },
   withdrawal_request: { label: "Withdrawal", icon: Trophy, orb: ORBS.orange },
   wallet_transfer_in: { label: "Transfer received", icon: Star, orb: ORBS.blue },
@@ -136,8 +132,8 @@ function BalanceCard({
   icon,
   actionLabel,
   onAction,
-  transferLabel,
-  onTransfer,
+  secondaryActionLabel,
+  onSecondaryAction,
 }: {
   accent: "blue" | "purple" | "green";
   title: string;
@@ -145,8 +141,8 @@ function BalanceCard({
   icon: ReactNode;
   actionLabel: string;
   onAction: () => void;
-  transferLabel?: string;
-  onTransfer?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
 }) {
   const animated = useCountUp(amount);
   const st = CARD_STYLES[accent];
@@ -161,16 +157,6 @@ function BalanceCard({
       {/* top gloss + diagonal light streak */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
       <div className="pointer-events-none absolute -right-10 -top-8 h-40 w-24 rotate-[35deg] bg-gradient-to-b from-white/25 to-transparent blur-md" />
-      {onTransfer ? (
-        <button
-          type="button"
-          onClick={onTransfer}
-          className="absolute right-2.5 top-2.5 text-white/90"
-          aria-label={transferLabel ?? "Transfer balance"}
-        >
-          <MoreVertical className="h-5 w-5" />
-        </button>
-      ) : null}
       <div className="relative flex items-center gap-3">
         {icon}
         <div className="min-w-0 flex-1">
@@ -180,7 +166,17 @@ function BalanceCard({
           <p className="text-[28px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
             {formatPhp(animated)}
           </p>
-          <div className="mt-1 flex flex-col items-end gap-1">
+          <div className="mt-1 flex flex-wrap justify-end gap-2">
+            {secondaryActionLabel && onSecondaryAction ? (
+              <button
+                type="button"
+                onClick={onSecondaryAction}
+                className="inline-flex items-center gap-1 rounded-full border border-white/35 bg-white/15 px-4 py-1.5 text-sm font-bold text-white backdrop-blur-sm"
+              >
+                {secondaryActionLabel}
+                <ChevronRight className="h-4 w-4" strokeWidth={3} />
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={onAction}
@@ -192,15 +188,6 @@ function BalanceCard({
               {actionLabel}{" "}
               <ChevronRight className="h-4 w-4" strokeWidth={3} />
             </button>
-            {onTransfer && transferLabel ? (
-              <button
-                type="button"
-                onClick={onTransfer}
-                className="text-[11px] font-semibold text-white/85 underline-offset-2 hover:underline"
-              >
-                {transferLabel}
-              </button>
-            ) : null}
           </div>
         </div>
       </div>
@@ -217,9 +204,6 @@ export function WalletView() {
   const [ledgerLoading, setLedgerLoading] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [transferOpen, setTransferOpen] = useState(false);
-  const [transferDirection, setTransferDirection] =
-    useState<WalletTransferDirection>("deposit_to_withdrawal");
   const [canWithdraw, setCanWithdraw] = useState(false);
   const [withdrawTaxExempt, setWithdrawTaxExempt] = useState(false);
   const [withdrawBlockedOpen, setWithdrawBlockedOpen] = useState(false);
@@ -369,10 +353,7 @@ export function WalletView() {
     else void load();
   }
 
-  function openTransfer(direction: WalletTransferDirection) {
-    setTransferDirection(direction);
-    setTransferOpen(true);
-  }
+  const totalBalance = walletTotal({ deposit, withdrawal });
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -386,28 +367,16 @@ export function WalletView() {
         >
           <motion.div variants={rowVariants}>
             <BalanceCard
-              accent="blue"
-              title="Deposit Balance"
-              amount={deposit}
+              accent="purple"
+              title="Wallet balance"
+              amount={totalBalance}
               icon={<DepositIconArt />}
-              actionLabel="Topup"
+              actionLabel="Top up"
               onAction={() => setTopupOpen(true)}
-              transferLabel="Move to withdrawal wallet"
-              onTransfer={() => openTransfer("deposit_to_withdrawal")}
-            />
-          </motion.div>
-          <motion.div variants={rowVariants}>
-            <BalanceCard
-              accent="green"
-              title="Withdrawal Balance"
-              amount={withdrawal}
-              icon={<WithdrawIconArt />}
-              actionLabel="Withdraw"
-              onAction={() =>
+              secondaryActionLabel="Withdraw"
+              onSecondaryAction={() =>
                 canWithdraw ? setWithdrawOpen(true) : setWithdrawBlockedOpen(true)
               }
-              transferLabel="Move to deposit wallet"
-              onTransfer={() => openTransfer("withdrawal_to_deposit")}
             />
           </motion.div>
         </motion.div>
@@ -418,13 +387,13 @@ export function WalletView() {
           <section className="w-full">
         <div className="mb-3 flex items-end justify-between gap-2">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
               Earnings
             </p>
             <h2 className="text-lg font-bold text-white">Income history</h2>
           </div>
           {ledgerTotal > 0 && (
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="rounded-full border border-white/10 bg-[var(--color-card)]/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Newest first
             </span>
           )}
@@ -485,7 +454,7 @@ export function WalletView() {
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[var(--color-muted-foreground)]">
                       {formatWalletWhen(row.created_at)}
                     </p>
                   </div>
@@ -550,18 +519,10 @@ export function WalletView() {
       </div>
 
       <TopupSheet open={topupOpen} onClose={() => setTopupOpen(false)} />
-      <TransferSheet
-        open={transferOpen}
-        onClose={() => setTransferOpen(false)}
-        direction={transferDirection}
-        depositBalance={deposit}
-        withdrawalBalance={withdrawal}
-        onSuccess={() => void load()}
-      />
       <WithdrawSheet
         open={withdrawOpen}
         onClose={() => setWithdrawOpen(false)}
-        maxAmount={withdrawal}
+        maxAmount={totalBalance}
         taxExempt={withdrawTaxExempt}
         onSuccess={refreshAfterWithdraw}
       />

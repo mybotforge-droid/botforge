@@ -1,6 +1,13 @@
 import {
+  GOTYME_ACCOUNT_RULE_MESSAGE,
+  gotymePayoutMobileFromAccount,
+  normalizeGotymeAccount,
   normalizePhMobile,
   parseStarpagoMemberMethod,
+  parseWithdrawMethod,
+  STARPAGO_PAYOUT_PAY_METHOD_GOTYME,
+  type StarpagoMemberMethod,
+  type WithdrawMethod,
   starpagoAmountString,
   starpagoAppId,
   starpagoConfigured,
@@ -9,13 +16,15 @@ import {
   starpagoPost,
   starpagoGet,
   StarpagoRequestError,
-  type StarpagoMemberMethod,
 } from "@/lib/starpago";
 import { withdrawalPayoutMerOrderNo } from "@/lib/withdrawals";
 
 /** StarPago `extra.bankCode` for e-wallet payouts (not the same as `payMethod`). */
 export const STARPAGO_PAYOUT_BANK_CODE_GCASH = "GCASH";
 export const STARPAGO_PAYOUT_BANK_CODE_MAYA = "MAYA";
+/** Override via env if StarPago uses a different GoTyme bank code. */
+export const STARPAGO_PAYOUT_BANK_CODE_GOTYME =
+  process.env.STARPAGO_PAYOUT_BANK_CODE_GOTYME?.trim() || "GTB";
 
 export type StarpagoPayoutStatusAction =
   | "in_progress"
@@ -28,7 +37,7 @@ export type StarpagoEwalletPayoutDestination = {
   bankCode: string;
   accountNo: string;
   mobile: string;
-  method: StarpagoMemberMethod;
+  method: WithdrawMethod;
 };
 
 export function starpagoPayoutConfigured(): boolean {
@@ -46,10 +55,9 @@ export function mapStarpagoPayoutStatus(
 
 const STARPAGO_PAYOUT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Matches dogogo / StarPago pay-in fallback emails (gcash.local / maya.local). */
 export function starpagoPayoutExtraEmail(opts: {
   mobile: string;
-  method: StarpagoMemberMethod;
+  method: WithdrawMethod;
   memberEmail?: string | null;
 }): string {
   const trimmed = opts.memberEmail?.trim();
@@ -61,16 +69,34 @@ export function starpagoPayoutExtraEmail(opts: {
   return `${localPart}@${domain}`;
 }
 
-/** GCash / Maya wallet payout routing (dogogo `resolveStarpagoPayoutDestination` e-wallet branch). */
+/** GCash / Maya / GoTyme payout routing. */
 export function resolveStarpagoEwalletPayoutDestination(opts: {
   destinationType: string;
   destinationNumber: string;
 }): StarpagoEwalletPayoutDestination {
+  if (parseWithdrawMethod(opts.destinationType) === "gotyme") {
+    const accountNo = normalizeGotymeAccount(opts.destinationNumber.trim());
+    if (!accountNo) {
+      throw new StarpagoRequestError("Invalid GoTyme account number", {
+        apiCode: 400,
+        apiMsg: GOTYME_ACCOUNT_RULE_MESSAGE,
+      });
+    }
+    const mobile = gotymePayoutMobileFromAccount(accountNo);
+    return {
+      payMethod: STARPAGO_PAYOUT_PAY_METHOD_GOTYME,
+      bankCode: STARPAGO_PAYOUT_BANK_CODE_GOTYME,
+      accountNo,
+      mobile,
+      method: "gotyme",
+    };
+  }
+
   const method = parseStarpagoMemberMethod(opts.destinationType);
   if (!method) {
     throw new StarpagoRequestError("Unsupported payout destination", {
       apiCode: 400,
-      apiMsg: "Only GCash and Maya are supported",
+      apiMsg: "Only GCash, Maya, and GoTyme Bank are supported",
     });
   }
 

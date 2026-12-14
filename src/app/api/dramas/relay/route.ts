@@ -57,7 +57,7 @@ export async function GET(request: Request) {
 
   const upstream = await fetch(url, {
     headers: {
-      "User-Agent": "Mozilla/5.0 (TvPays playback relay)",
+      "User-Agent": "Mozilla/5.0 (BOTFORGE playback relay)",
       Accept: "*/*",
     },
     redirect: "follow",

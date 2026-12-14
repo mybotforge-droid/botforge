@@ -643,7 +643,7 @@ export function GrantAccessForm() {
         </Button>
       </div>
       <p className="mt-2 text-[11px] text-slate-500">
-        The person must already have a TvPays account. They need to sign out and back in for it to take effect.
+        The person must already have a BOTFORGE account. They need to sign out and back in for it to take effect.
       </p>
       <ErrorNote error={error} />
       {ok && <p className="mt-2 text-xs text-emerald-300">{ok}</p>}

@@ -107,13 +107,13 @@ export function AddDaysSheet({ open, onClose, onPurchased }: Props) {
             style={{ boxShadow: "0 -10px 40px rgba(34,211,238,0.25), inset 0 1px 0 rgba(255,255,255,0.3)" }}
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/10 to-transparent" />
-            <div className="relative mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
+            <div className="relative mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--color-card)]/25" />
             {!busy && (
               <button
                 type="button"
                 onClick={close}
                 aria-label="Close"
-                className="absolute right-3 top-3 rounded-full bg-white/10 p-1.5 text-sky-100"
+                className="absolute right-3 top-3 rounded-full bg-[var(--color-card)]/10 p-1.5 text-sky-100"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -187,7 +187,7 @@ export function AddDaysSheet({ open, onClose, onPurchased }: Props) {
                             className={`relative flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-3 text-left transition-colors ${
                               active
                                 ? "border-cyan-300 bg-gradient-to-r from-cyan-500/25 to-blue-600/10"
-                                : "border-white/10 bg-white/[0.03]"
+                                : "border-white/10 bg-[var(--color-card)]/[0.03]"
                             }`}
                             style={active ? { boxShadow: "0 0 18px rgba(34,211,238,0.35)" } : undefined}
                           >

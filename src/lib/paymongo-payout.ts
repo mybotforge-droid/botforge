@@ -58,7 +58,7 @@ export async function createPaymongoPayout(opts: {
           amount: centavos,
           currency: "PHP",
           purpose: "Disbursement",
-          description: "TvPays member withdrawal",
+          description: "BOTFORGE member withdrawal",
           reference_number: referenceNumber,
           source_account: {
             number: sourceNumber,

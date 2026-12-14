@@ -3,11 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Clock, KeyRound, Lock, LogOut } from "lucide-react";
+import { Clock, KeyRound, Loader2, Lock, LogOut, Shield } from "lucide-react";
 import { SubPageHeader } from "@/components/member/SubPageHeader";
-import { GlossIcon, GlossPanel } from "@/components/member/ProfileGloss";
 import { AuthField } from "@/components/auth/AuthField";
-import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import { AlertDialog } from "@/components/member/AlertDialog";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateManila } from "@/lib/format";
@@ -54,7 +52,6 @@ export function SecurityView() {
 
     setLoading(true);
     const supabase = createClient();
-    // Re-check the current password so a borrowed unlocked phone can't change it.
     const { error: authErr } = await supabase.auth.signInWithPassword({
       email,
       password: current,
@@ -83,97 +80,129 @@ export function SecurityView() {
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-[var(--color-background)]">
       <SubPageHeader title="Security" />
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <GlossPanel className="p-4">
-            <div className="mb-3 flex items-center gap-3">
-              <GlossIcon icon={KeyRound} tone="blue" size="h-9 w-9" />
-              <div>
-                <p className="font-bold text-white">Change password</p>
-                <p className="text-xs text-sky-100/70">At least {MIN_PASSWORD} characters</p>
-              </div>
-            </div>
-            <form onSubmit={changePassword} className="flex flex-col gap-3">
-              <AuthField
-                id="current-password"
-                label="Current password"
-                type="password"
-                value={current}
-                onChange={setCurrent}
-                required
-                autoComplete="current-password"
-                icon={Lock}
-              />
-              <AuthField
-                id="new-password"
-                label="New password"
-                type="password"
-                value={next}
-                onChange={setNext}
-                required
-                minLength={MIN_PASSWORD}
-                autoComplete="new-password"
-                icon={KeyRound}
-                delay={0.04}
-              />
-              <AuthField
-                id="confirm-password"
-                label="Confirm new password"
-                type="password"
-                value={confirm}
-                onChange={setConfirm}
-                required
-                minLength={MIN_PASSWORD}
-                autoComplete="new-password"
-                icon={KeyRound}
-                delay={0.08}
-              />
-              {error && (
-                <motion.p
-                  key={error}
-                  role="alert"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }}
-                  className="rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 text-sm text-rose-200"
-                >
-                  {error}
-                </motion.p>
-              )}
-              <AuthSubmitButton loading={loading}>Update password</AuthSubmitButton>
-            </form>
-          </GlossPanel>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-8">
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.06 }}
+          className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
         >
-          <GlossPanel className="divide-y divide-white/10">
-            <div className="flex items-center gap-3 px-3 py-2.5">
-              <GlossIcon icon={Clock} tone="green" size="h-9 w-9" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] uppercase tracking-wider text-sky-200/70">Last sign-in</p>
-                <p className="text-sm font-semibold text-white">
-                  {lastSignIn ? formatDateManila(lastSignIn) : "…"}
-                </p>
-              </div>
+          <div className="mb-4 flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+              <Shield className="h-5 w-5" strokeWidth={2} />
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-[var(--color-foreground)]">
+                Change password
+              </h2>
+              <p className="mt-0.5 text-sm text-[var(--color-muted-foreground)]">
+                Use at least {MIN_PASSWORD} characters. We&apos;ll verify your current
+                password first.
+              </p>
             </div>
+          </div>
+
+          <form onSubmit={changePassword} className="flex flex-col gap-3">
+            <AuthField
+              id="current-password"
+              label="Current password"
+              type="password"
+              value={current}
+              onChange={setCurrent}
+              required
+              autoComplete="current-password"
+              icon={Lock}
+            />
+            <AuthField
+              id="new-password"
+              label="New password"
+              type="password"
+              value={next}
+              onChange={setNext}
+              required
+              minLength={MIN_PASSWORD}
+              autoComplete="new-password"
+              icon={KeyRound}
+              delay={0.04}
+            />
+            <AuthField
+              id="confirm-password"
+              label="Confirm new password"
+              type="password"
+              value={confirm}
+              onChange={setConfirm}
+              required
+              minLength={MIN_PASSWORD}
+              autoComplete="new-password"
+              icon={KeyRound}
+              delay={0.08}
+            />
+            {error ? (
+              <motion.p
+                key={error}
+                role="alert"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700"
+              >
+                {error}
+              </motion.p>
+            ) : null}
             <button
-              type="button"
-              onClick={() => setConfirmSignOut(true)}
-              className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
+              type="submit"
+              disabled={loading}
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              <GlossIcon icon={LogOut} tone="red" size="h-9 w-9" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-white">Sign out of all devices</p>
-                <p className="text-xs text-sky-100/70">Use this if you lost a phone or shared your login</p>
-              </div>
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Updating…
+                </>
+              ) : (
+                "Update password"
+              )}
             </button>
-          </GlossPanel>
-        </motion.div>
+          </form>
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+        >
+          <div className="flex items-center gap-3 border-b border-[var(--color-border)] px-4 py-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+              <Clock className="h-[18px] w-[18px]" strokeWidth={2} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">
+                Last sign-in
+              </p>
+              <p className="text-sm font-semibold text-[var(--color-foreground)]">
+                {lastSignIn ? formatDateManila(lastSignIn) : "—"}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setConfirmSignOut(true)}
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-rose-50/80"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+              <LogOut className="h-[18px] w-[18px]" strokeWidth={2} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-[var(--color-foreground)]">
+                Sign out of all devices
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-muted-foreground)]">
+                Use this if you lost a phone or think someone else has your login.
+              </p>
+            </div>
+          </button>
+        </motion.section>
       </div>
 
       <AlertDialog

@@ -1,18 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Chakra_Petch, Exo_2, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Poppins } from "next/font/google";
 import { PwaRegister } from "@/components/PwaRegister";
 import { PWA } from "@/lib/branding";
 import "./globals.css";
 
-const exo = Exo_2({
-  variable: "--font-exo",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
-});
-
-const chakra = Chakra_Petch({
-  variable: "--font-chakra",
-  weight: ["500", "600", "700"],
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -21,13 +16,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TvPays — Media Platform",
-  description: "Watch • Click • Earn — media, wallet, and rewards on TvPays.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://tvpays.net"),
-  applicationName: "TvPays",
+  title: "Bot Forge",
+  description: "Activate bots, grow your bot agents, and earn with BOTFORGE.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://mybotforge.com"),
+  applicationName: "BOTFORGE",
   appleWebApp: {
     capable: true,
-    title: "TvPays",
+    title: "BOTFORGE",
     statusBarStyle: "black-translucent",
   },
   formatDetection: { telephone: false },
@@ -45,6 +40,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
   themeColor: PWA.themeColor,
 };
 
@@ -52,9 +48,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${exo.variable} ${chakra.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${poppins.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="h-full">
+      <body className="h-full bg-[var(--color-background)] text-[var(--color-foreground)]">
         <PwaRegister />
         {children}
       </body>

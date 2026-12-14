@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/bot-accrue",
+      "schedule": "59 15 * * *"
+    }
+  ]
+}

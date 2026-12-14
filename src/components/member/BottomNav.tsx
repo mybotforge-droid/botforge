@@ -37,7 +37,7 @@ export function BottomNav() {
               <Link
                 href={href}
                 className={`relative flex flex-col items-center gap-0.5 px-1 py-1 text-[10px] ${
-                  active ? "text-sky-300" : "text-slate-500"
+                  active ? "text-sky-300" : "text-[var(--color-muted-foreground)]"
                 }`}
               >
                 {active && (

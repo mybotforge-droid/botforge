@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import type { DramaPlatform } from "@/lib/shortdrama";
+import { readStorageWithLegacyChain } from "@/lib/storage-key-migrate";
 
 export type SavedDramaEntry = {
   dramaId: string;
@@ -13,7 +14,8 @@ export type SavedDramaEntry = {
   savedAt: string;
 };
 
-const KEY = "tvpays:drama-saved-list";
+const KEY = "mintagent:drama-saved-list";
+const LEGACY_KEYS = ["reelsmint:drama-saved-list", "tvpays:drama-saved-list"] as const;
 const listeners = new Set<() => void>();
 
 /** Stable empty snapshot for SSR and useSyncExternalStore server fallback. */
@@ -59,7 +61,7 @@ function sortEntries(list: SavedDramaEntry[]): SavedDramaEntry[] {
 function readRaw(): string {
   if (typeof window === "undefined") return "";
   try {
-    return window.localStorage.getItem(KEY) ?? "";
+    return readStorageWithLegacyChain(KEY, ...LEGACY_KEYS) ?? "";
   } catch {
     return "";
   }

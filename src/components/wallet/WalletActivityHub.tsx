@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, History } from "lucide-react";
 import { formatPhp } from "@/lib/format";
+import { withdrawMethodLabel } from "@/lib/starpago";
 import { formatWalletWhen } from "@/lib/wallet-earnings";
 import { WithdrawalStatusChip } from "@/components/wallet/WithdrawalStatusChip";
 
@@ -45,7 +46,7 @@ export function WalletActivityHub({
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-bold text-white">
-                  Withdrawal history
+                  History
                 </h3>
                 <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-emerald-300/90">
                   View all
@@ -60,9 +61,7 @@ export function WalletActivityHub({
                   <div className="min-w-0">
                     <p className="truncate text-[11px] text-slate-500">
                       Latest ·{" "}
-                      {lastWithdrawal.destination_type === "maya"
-                        ? "Maya"
-                        : "GCash"}
+                      {withdrawMethodLabel(lastWithdrawal.destination_type)}
                     </p>
                     <p className="font-mono text-sm font-bold tabular-nums text-white">
                       {formatPhp(lastWithdrawal.net_amount)}

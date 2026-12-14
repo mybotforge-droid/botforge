@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * Registers the TvPays service worker for installable PWA (HTTPS or localhost).
+ * Registers the BOTFORGE service worker for installable PWA (HTTPS or localhost).
  */
 export function PwaRegister() {
   useEffect(() => {

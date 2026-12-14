@@ -11,13 +11,13 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { MemberHeader } from "@/components/member/MemberHeader";
 import { SubPageHeader } from "@/components/member/SubPageHeader";
 import { GlassPanel } from "@/components/member/GlassPanel";
 import { StatTile } from "@/components/member/StatTile";
 import { formatDateManila, formatPhp } from "@/lib/format";
 import { planBySlug } from "@/lib/plans";
 import type { MemberReferralsPayload } from "@/lib/member-referrals";
+import { formatMemberId } from "@/lib/member-id";
 
 function CopyButton({
   label,
@@ -73,11 +73,10 @@ export function ReferralsView() {
   const rateLine =
     data?.rates
       .map((r) => `${r.key} ${(r.rate * 100).toFixed(0)}%`)
-      .join(" · ") ?? "L1 5% · L2 3% · L3 1%";
+      .join(" · ") ?? "L1 20% · L2 2% · L3 1%";
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <MemberHeader variant="profile" />
       <SubPageHeader title="My Referrals" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
         {loading && !data ? (
@@ -156,7 +155,7 @@ export function ReferralsView() {
                               {m.displayName ?? "Member"}
                             </p>
                             <p className="text-xs text-sky-200/65">
-                              TVP{m.memberCode} · Joined{" "}
+                              {formatMemberId(m.memberCode)} · Joined{" "}
                               {formatDateManila(m.joinedAt)}
                             </p>
                           </div>

@@ -1,6 +1,6 @@
-/* TvPays PWA — network-first; enables install without caching stale app shells. */
-const CACHE = "tvpays-pwa-v1";
-const PRECACHE = ["/", "/wallet", "/manifest.webmanifest"];
+/* BOTFORGE PWA — network-first; enables install without caching stale app shells. */
+const CACHE = "botforge-pwa-v1";
+const PRECACHE = ["/", "/home", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -10,9 +10,12 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))),
-    ).then(() => self.clients.claim()),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))),
+      )
+      .then(() => self.clients.claim()),
   );
 });
 

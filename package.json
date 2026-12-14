@@ -1,5 +1,5 @@
 {
-  "name": "tvpays",
+  "name": "botforge",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,28 +10,29 @@
     "brand:assets": "python scripts/build-brand-assets.py"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "framer-motion": "^14.6.0",
     "hls.js": "^1.7.3",
     "lucide-react": "^1.61.0",
-    "next": "16.4.3",
+    "matter-js": "^0.20.0",
+    "next": "16.5.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-easy-crop": "^5.4.2",
-    "resend": "^6.34.1",
-    "three": "^0.186.1"
+    "resend": "^6.34.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.186.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

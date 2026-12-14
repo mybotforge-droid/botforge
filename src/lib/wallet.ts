@@ -22,6 +22,32 @@ export async function walletApply(
   if (error) throw new Error(error.message);
 }
 
+export function walletTotal(wallet: { deposit: number; withdrawal: number }) {
+  return wallet.deposit + wallet.withdrawal;
+}
+
+/** Moves deposit → withdrawal so a withdrawal debit can use the full member balance. */
+export async function fundWithdrawalBucket(
+  userId: string,
+  gross: number,
+): Promise<void> {
+  const wallet = await getWallet(userId);
+  if (walletTotal(wallet) < gross) {
+    throw new Error("insufficient_balance");
+  }
+  const shortfall = gross - wallet.withdrawal;
+  if (shortfall <= 0) return;
+
+  const admin = createAdminClient();
+  const { error } = await admin.rpc("wallet_transfer_internal", {
+    p_user_id: userId,
+    p_from: "deposit",
+    p_to: "withdrawal",
+    p_amount: shortfall,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function getWallet(userId: string) {
   const admin = createAdminClient();
   const { data, error } = await admin

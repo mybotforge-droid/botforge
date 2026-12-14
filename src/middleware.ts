@@ -103,7 +103,7 @@ export async function middleware(request: NextRequest) {
 
   if (user && isAuthPublic && !path.startsWith("/reset-password")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/wallet";
+    url.pathname = "/home";
     return withHeaders(NextResponse.redirect(url));
   }
 

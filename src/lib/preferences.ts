@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { readStorageWithLegacyChain } from "@/lib/storage-key-migrate";
 
 // Per-device app preferences, kept in localStorage.
 export type Preferences = {
@@ -20,9 +21,11 @@ export type Preferences = {
   notifyReminders: boolean;
   notifyAccess: boolean;
   notifyWallet: boolean;
+  notifySupport: boolean;
 };
 
-const KEY = "tvpays:prefs";
+const KEY = "mintagent:prefs";
+const LEGACY_KEYS = ["reelsmint:prefs", "tvpays:prefs"] as const;
 export const DEFAULT_PREFERENCES: Preferences = {
   autoplayNext: true,
   startMuted: false,
@@ -33,6 +36,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   notifyReminders: true,
   notifyAccess: true,
   notifyWallet: true,
+  notifySupport: true,
 };
 const DEFAULTS = DEFAULT_PREFERENCES;
 const listeners = new Set<() => void>();
@@ -43,7 +47,7 @@ let cached: Preferences = DEFAULTS;
 function read(): Preferences {
   let raw: string | null = null;
   try {
-    raw = window.localStorage.getItem(KEY);
+    raw = readStorageWithLegacyChain(KEY, ...LEGACY_KEYS);
   } catch {
     // Storage blocked (private mode etc.): fall back to defaults.
   }
@@ -93,13 +97,14 @@ export function usePreferences() {
   return [prefs, set, reset] as const;
 }
 
-export type NotificationCategory = "reminders" | "access" | "wallet";
+export type NotificationCategory = "reminders" | "access" | "wallet" | "support";
 
 /** Maps a notification id (see member-notifications.ts) to its settings category. */
 export function notificationCategory(id: string): NotificationCategory | null {
   if (/^(checkin|episodes)-/.test(id)) return "reminders";
   if (/^(drama-access|subscription|trial)-/.test(id)) return "access";
   if (/^(withdrawal|refund)-/.test(id)) return "wallet";
+  if (/^support-reply-/.test(id)) return "support";
   return null;
 }
 
@@ -111,6 +116,8 @@ export function notificationAllowed(id: string, prefs: Preferences): boolean {
       return prefs.notifyAccess;
     case "wallet":
       return prefs.notifyWallet;
+    case "support":
+      return prefs.notifySupport;
     default:
       return true;
   }

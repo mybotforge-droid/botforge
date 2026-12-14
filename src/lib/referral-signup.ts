@@ -1,7 +1,14 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { clampText } from "@/lib/security/input";
 
-export const SIGNUP_REF_LOCK_STORAGE_KEY = "tvpays_signup_ref_lock";
+export const SIGNUP_REF_LOCK_STORAGE_KEY = "mintagent_signup_ref_lock";
+export const LEGACY_SIGNUP_REF_LOCK_STORAGE_KEYS = [
+  "reelsmint_signup_ref_lock",
+  "tvpays_signup_ref_lock",
+] as const;
+
+/** @deprecated Use LEGACY_SIGNUP_REF_LOCK_STORAGE_KEYS */
+export const LEGACY_SIGNUP_REF_LOCK_STORAGE_KEY = LEGACY_SIGNUP_REF_LOCK_STORAGE_KEYS[0];
 
 const REFERRAL_CODE_MAX = 32;
 
@@ -40,6 +47,9 @@ export function signupReferralErrorMessage(err: string): string {
   }
   if (lower.includes("invalid_referral_code")) {
     return "That referral code is not valid. Check the code and try again.";
+  }
+  if (lower.includes("location_required")) {
+    return "Select your city or municipality from the list to continue.";
   }
   return err;
 }

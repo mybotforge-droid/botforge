@@ -1,5 +1,5 @@
-import { ReferralsView } from "./referrals-view";
+import { redirect } from "next/navigation";
 
 export default function ReferralsPage() {
-  return <ReferralsView />;
+  redirect("/team");
 }

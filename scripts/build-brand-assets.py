@@ -4,10 +4,10 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(r"c:\Users\Oxford\Documents\Cursor Projects\tvpays")
-SRC = ROOT / "public/assets/branding/tvpays logo.png"
-BRAND = ROOT / "public/assets/branding/tvpays-brand.png"
-MARK = ROOT / "public/assets/branding/tvpays-mark-brand.png"
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "public/assets/branding/mintagent-logo.png"
+BRAND = ROOT / "public/assets/branding/mintagent-brand.png"
+MARK = ROOT / "public/assets/branding/mintagent-mark-brand.png"
 ICONS = ROOT / "public/icons"
 APP_ICON = ROOT / "src/app/icon.png"
 APPLE_ICON = ROOT / "src/app/apple-icon.png"
@@ -33,7 +33,7 @@ def main() -> None:
     im = Image.open(SRC).convert("RGBA")
     im.save(BRAND)
 
-    # Square mark: left portion where the TV icon lives.
+    # Square mark: left portion where the reel icon lives.
     w, h = im.size
     crop = im.crop((0, int(h * 0.02), int(w * 0.34), int(h * 0.88)))
     side = max(crop.size)
@@ -52,7 +52,7 @@ def main() -> None:
     square_icon(im, 512, maskable=False).save(ICONS / "icon-512.png")
     square_icon(im, 512, maskable=True).save(ICONS / "icon-512-maskable.png")
     square_icon(im, 32, maskable=False).convert("RGB").save(APP_ICON)
-    square_icon(im, 180, maskable=False).save(APP_ICON.parent / "apple-icon.png")
+    square_icon(im, 180, maskable=False).save(APPLE_ICON)
 
     print("brand assets ok")
 

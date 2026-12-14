@@ -9,7 +9,7 @@ import { WITHDRAWAL_LIST_VISIBLE } from "@/lib/withdrawals";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "TvPays HQ",
+  title: "BOTFORGE HQ",
   robots: { index: false, follow: false },
 };
 
@@ -53,14 +53,16 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
 export default function HqLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#030a1a]">
-          <span className="h-8 w-8 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-        </div>
-      }
-    >
-      <Shell>{children}</Shell>
-    </Suspense>
+    <div className="theme-hq h-full min-h-screen bg-[#02040a] text-[#e8f4ff]">
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#030a1a]">
+            <span className="h-8 w-8 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
+          </div>
+        }
+      >
+        <Shell>{children}</Shell>
+      </Suspense>
+    </div>
   );
 }

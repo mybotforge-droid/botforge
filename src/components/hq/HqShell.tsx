@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   UserCircle,
   Users,
+  MessageCircle,
   X,
   Activity,
   type LucideIcon,
@@ -108,6 +109,7 @@ export function HqShell({
         { href: "/hq/withdrawals", label: "Withdrawals", icon: Banknote, badge: pendingWithdrawals },
         { href: "/hq/deposits", label: "Deposits", icon: ArrowDownToLine },
         { href: "/hq/agents", label: "Agents", icon: BadgeCheck, badge: pendingAgents },
+        { href: "/hq/support", label: "Support", icon: MessageCircle },
       ],
     },
     {
@@ -198,7 +200,7 @@ export function HqShell({
               {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark */}
               <img src={BRAND.mark} alt="" className="h-9 w-9 object-contain" />
               <span>
-                <span className="block text-sm font-extrabold tracking-wide text-white">TvPays HQ</span>
+                <span className="block text-sm font-extrabold tracking-wide text-white">BOTFORGE HQ</span>
                 <span className="block text-[11px] text-slate-500">Admin console</span>
               </span>
             </Link>
@@ -239,7 +241,7 @@ export function HqShell({
           <Link href="/hq" className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark */}
             <img src={BRAND.mark} alt="" className="h-7 w-7 object-contain" />
-            <span className="text-sm font-extrabold text-white">TvPays HQ</span>
+            <span className="text-sm font-extrabold text-white">BOTFORGE HQ</span>
           </Link>
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${

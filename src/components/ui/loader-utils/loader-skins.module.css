@@ -1,0 +1,127 @@
+.art {
+  flex: none;
+  display: block;
+  overflow: visible;
+}
+
+.artWarm {
+  width: 2.6em;
+  height: 2.6em;
+}
+
+.artQuiet {
+  display: inline-flex;
+  gap: 0.3em;
+  flex: none;
+}
+
+.quietDot {
+  width: 0.32em;
+  height: 0.32em;
+  border-radius: 50%;
+  background: var(--color-muted-foreground);
+  opacity: 0.35;
+}
+
+.quietDotPulse {
+  animation: quiet-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes quiet-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.kolamTrack {
+  fill: none;
+  stroke: var(--color-muted-foreground);
+  stroke-opacity: 0.28;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.kolamLight {
+  fill: none;
+  stroke: var(--color-foreground);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 14 86;
+  opacity: 0;
+}
+
+.kolamLightRun {
+  opacity: 1;
+  animation: kolam-light 4.8s linear infinite;
+}
+
+@keyframes kolam-light {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.kolamDot {
+  fill: var(--color-primary);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kolamDotRun {
+  animation: kolam-dot-peak 4.8s ease-out infinite;
+}
+
+@keyframes kolam-dot-peak {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  28% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+}
+
+.kolamLightStill,
+.kolamDotStill {
+  opacity: 1;
+}
+
+.kolamLightStill {
+  stroke-dashoffset: 0;
+  opacity: 0.85;
+}
+
+.kolamDotStill {
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quietDotPulse,
+  .kolamLightRun,
+  .kolamDotRun {
+    animation: none !important;
+  }
+
+  .kolamLight {
+    opacity: 0.85;
+    stroke-dashoffset: 0;
+  }
+
+  .kolamDot {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}

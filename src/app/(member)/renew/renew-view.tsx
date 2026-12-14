@@ -99,7 +99,7 @@ export function RenewView() {
         )}
 
         {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
-        {message && <p className="mb-3 text-sm text-emerald-400">{message}</p>}
+        {message && <p className="mb-3 text-sm text-brand-accent">{message}</p>}
 
         <ul className="space-y-3">
           {(access?.renewalOptions ?? []).map((opt) => (

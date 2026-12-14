@@ -2,109 +2,142 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Mail, MessageCircleQuestion } from "lucide-react";
+import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 import { SubPageHeader } from "@/components/member/SubPageHeader";
-import { GlossIcon, GlossPanel } from "@/components/member/ProfileGloss";
+import { SupportTicketsPanel } from "@/components/member/SupportTicketsPanel";
+import { cn } from "@/lib/utils";
 
-// Edit these to match your policies.
 const FAQS: { q: string; a: string }[] = [
   {
-    q: "How do I watch dramas?",
-    a: "Open the Media tab, pick a source from the dropdown, then tap any drama. Swipe up in the player to go to the next episode.",
+    q: "How do I forge a bot?",
+    a: "Go to Bots → Forge Bot. Pick Bot Agent skills, choose an avatar and name, confirm payment from your wallet balance, and wait for training to finish.",
   },
   {
-    q: "Why is an episode locked?",
-    a: "Some episodes need active video access. Check your remaining days on the Profile page and renew or upgrade a plan to add more.",
+    q: "How do Bot Agents earn?",
+    a: "Your bot earns by doing online tasks. While it’s active, those earnings are added to your wallet balance (see Bots for details).",
+  },
+  {
+    q: "Where are my bots?",
+    a: "Open the Bots tab for all your agents. Tap a bot to see status, daily earnings, and how long it stays active.",
   },
   {
     q: "How do I top up my wallet?",
-    a: "Go to Wallet, tap Top up, enter the amount and follow the payment steps. Your balance updates once the payment is confirmed.",
+    a: "From Home or Wallet, tap Top up, choose an amount, and complete payment. Funds appear in your wallet balance once confirmed.",
   },
   {
     q: "How long do withdrawals take?",
-    a: "Withdrawal requests are reviewed by our team before they are sent to your bank or e-wallet. You can see the status in your wallet history.",
+    a: "Withdrawals are reviewed before payout to GCash, Maya, or GoTyme Bank. You can follow status under Wallet → History.",
+  },
+  {
+    q: "How do referrals work?",
+    a: "Share your invite link from My team. When someone in your network forges a bot, you earn commission on their purchase: L1 (direct) 20%, L2 2%, L3 1%. Wallet top-ups alone do not pay commission.",
   },
   {
     q: "I forgot my password.",
-    a: "On the sign-in screen tap \"Forgot password?\" and we'll email you a reset link. If you're signed in, you can change it under Profile → Security.",
-  },
-  {
-    q: "How do I change my display name?",
-    a: "Go to Profile → Account Information, edit your display name and tap Save.",
+    a: "On sign-in, tap Forgot password for a reset email. If you are already signed in, use Profile → Security to set a new password.",
   },
 ];
 
-const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+type HelpTab = "faq" | "tickets";
 
 export function HelpView() {
-  const [open, setOpen] = useState<number | null>(0);
+  const [tab, setTab] = useState<HelpTab>("faq");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col bg-[var(--color-background)]">
       <SubPageHeader title="Help & Support" />
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4">
-        <div className="flex items-center gap-3 px-1">
-          <GlossIcon icon={MessageCircleQuestion} tone="slate" size="h-9 w-9" />
-          <p className="text-sm font-bold text-white">Frequently asked questions</p>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-8">
+        <div
+          className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--color-muted)]/60 p-1"
+          role="tablist"
+        >
+          {(
+            [
+              { id: "faq" as const, label: "FAQ" },
+              { id: "tickets" as const, label: "My tickets" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "rounded-lg py-2 text-sm font-semibold transition",
+                tab === t.id
+                  ? "bg-[var(--color-card)] text-[var(--color-foreground)] shadow-sm"
+                  : "text-[var(--color-muted-foreground)]",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
-        <ul className="space-y-2">
-          {FAQS.map((f, i) => {
-            const isOpen = open === i;
-            return (
-              <motion.li
-                key={f.q}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-              >
-                <GlossPanel border={isOpen ? "border-sky-300/70" : "border-sky-400/30"}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    className="flex w-full items-center gap-3 px-3 py-3 text-left"
-                  >
-                    <span className="flex-1 text-sm font-semibold text-white">{f.q}</span>
-                    <motion.span animate={{ rotate: isOpen ? 180 : 0 }}>
-                      <ChevronDown className="h-4 w-4 text-sky-200" />
-                    </motion.span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <p className="px-3 pb-3 text-[13px] leading-relaxed text-sky-100/80">
-                          {f.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </GlossPanel>
-              </motion.li>
-            );
-          })}
-        </ul>
+        {tab === "faq" ? (
+          <section>
+            <div className="mb-3 flex items-center gap-2 px-0.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                <MessageCircleQuestion className="h-4 w-4" />
+              </span>
+              <p className="text-sm font-bold text-[var(--color-foreground)]">
+                Frequently asked questions
+              </p>
+            </div>
 
-        {SUPPORT_EMAIL && (
-          <GlossPanel className="p-4 text-center">
-            <p className="text-sm font-bold text-white">Still need help?</p>
-            <p className="mt-0.5 text-xs text-sky-100/70">
-              Email us and include your Member ID.
-            </p>
-            <a
-              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("TvPays support")}`}
-              className="mt-3 inline-flex items-center gap-2 rounded-full border border-sky-200/60 bg-gradient-to-b from-[#4fb4ff] to-[#1560e8] px-5 py-2.5 text-sm font-bold text-white"
-              style={{ boxShadow: "0 0 14px rgba(56,160,255,0.5), inset 0 1px 0 rgba(255,255,255,0.5)" }}
-            >
-              <Mail className="h-4 w-4" />
-              Contact support
-            </a>
-          </GlossPanel>
+            <ul className="space-y-2">
+              {FAQS.map((f, i) => {
+                const isOpen = openFaq === i;
+                return (
+                  <motion.li
+                    key={f.q}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.03 }}
+                  >
+                    <div
+                      className={cn(
+                        "overflow-hidden rounded-2xl border bg-[var(--color-card)] shadow-sm",
+                        isOpen ? "border-violet-200" : "border-[var(--color-border)]",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaq(isOpen ? null : i)}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                      >
+                        <span className="flex-1 text-sm font-semibold text-[var(--color-foreground)]">
+                          {f.q}
+                        </span>
+                        <motion.span animate={{ rotate: isOpen ? 180 : 0 }}>
+                          <ChevronDown className="h-4 w-4 text-slate-400" />
+                        </motion.span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {isOpen ? (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            className="overflow-hidden"
+                          >
+                            <p className="px-4 pb-3 text-[13px] leading-relaxed text-[var(--color-muted-foreground)]">
+                              {f.a}
+                            </p>
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
+                    </div>
+                  </motion.li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : (
+          <SupportTicketsPanel />
         )}
       </div>
     </div>

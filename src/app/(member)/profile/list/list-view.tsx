@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bookmark, Clapperboard, Trash2 } from "lucide-react";
-import { MemberHeader } from "@/components/member/MemberHeader";
 import { SubPageHeader } from "@/components/member/SubPageHeader";
 import { GlossPanel } from "@/components/member/ProfileGloss";
 import {
@@ -54,7 +53,7 @@ function SavedRow({
           <p className="mt-0.5 text-xs text-sky-100/70">
             Episode {entry.episodeNumber}
           </p>
-          <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-500">
+          <p className="mt-1 text-[10px] uppercase tracking-wide text-[var(--color-muted-foreground)]">
             {entry.platform}
           </p>
         </button>
@@ -88,7 +87,6 @@ export function SavedListView() {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <MemberHeader variant="profile" />
       <SubPageHeader title="My list" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
         <p className="mb-3 flex items-center gap-2 text-xs text-sky-100/70">

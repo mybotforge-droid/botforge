@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">BOTFORGE concept B — Fleet nodes</title>
+  <g id="symbol" fill="#000000">
+  <!-- Three hex nodes linked — middle taller reads as growth / fleet -->
+    <path d="M 128 36 L 176 64 L 176 120 L 128 148 L 80 120 L 80 64 Z"/>
+    <path d="M 52 108 L 88 128 L 88 184 L 52 204 L 16 184 L 16 128 Z"/>
+    <path d="M 204 108 L 240 128 L 240 184 L 204 204 L 168 184 L 168 128 Z"/>
+    <rect x="76" y="118" width="104" height="12" rx="6"/>
+    <rect x="88" y="126" width="12" height="8" rx="4"/>
+    <rect x="156" y="126" width="12" height="8" rx="4"/>
+  </g>
+</svg>

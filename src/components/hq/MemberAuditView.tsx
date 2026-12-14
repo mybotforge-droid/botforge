@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, EmptyState, StatusBadge } from "@/components/hq/ui";
 import { Button } from "@/components/hq/controls";
 import { dateTime, humanize, php } from "@/lib/hq/format";
+import { formatMemberId } from "@/lib/member-id";
 
 const TABS = [
   { id: "summary", label: "Overview" },
@@ -145,7 +146,7 @@ export function MemberAuditView({
               <div>
                 <dt className="text-[11px] text-slate-500">Code</dt>
                 <dd className="font-mono text-slate-200">
-                  TVP{summary.profile.member_code}
+                  {formatMemberId(summary.profile.member_code)}
                 </dd>
               </div>
               <div className="col-span-2">
@@ -180,7 +181,7 @@ export function MemberAuditView({
                       href={`/hq/members/${summary.upline.id}`}
                       className="text-sky-300 hover:underline"
                     >
-                      TVP{summary.upline.member_code}
+                      {formatMemberId(summary.upline.member_code)}
                     </Link>
                   ) : (
                     "—"
@@ -324,8 +325,8 @@ export function MemberAuditView({
                     href={`/hq/members/${String(r.id)}`}
                     className="font-medium text-sky-300 hover:underline"
                   >
-                    {String(r.display_name ?? "Unnamed")} · TVP
-                    {String(r.member_code)}
+                    {String(r.display_name ?? "Unnamed")} ·{" "}
+                    {formatMemberId(String(r.member_code))}
                   </Link>
                   <span className="mt-0.5 block text-[11px] text-slate-500">
                     {humanize(String(r.plan_slug))} · {dateTime(String(r.created_at))}

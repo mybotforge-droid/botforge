@@ -24,11 +24,45 @@ export type MemberReferralsPayload = {
   inviteUrl: string;
   rates: typeof REFERRAL_LEVELS;
   teamCounts: { l1: number; l2: number; l3: number };
+  /** Bots activated by L1–L3 downline members. */
+  teamTotalBots: number;
   earningsByLevel: { L1: number; L2: number; L3: number };
   totalEarnings: number;
   l1Team: ReferralTeamMember[];
+  l2Team: ReferralTeamMember[];
+  l3Team: ReferralTeamMember[];
   recentCommissions: ReferralCommissionRow[];
 };
+
+function mapTeamRows(
+  rows: {
+    member_code: string;
+    display_name: string | null;
+    plan_slug: string;
+    created_at: string;
+  }[],
+): ReferralTeamMember[] {
+  return rows.map((row) => ({
+    memberCode: row.member_code,
+    displayName: row.display_name,
+    planSlug: row.plan_slug,
+    joinedAt: row.created_at,
+  }));
+}
+
+async function listTeamByUplineIds(
+  admin: ReturnType<typeof createAdminClient>,
+  uplineIds: string[],
+): Promise<ReferralTeamMember[]> {
+  if (uplineIds.length === 0) return [];
+  const { data } = await admin
+    .from("profiles")
+    .select("member_code, display_name, plan_slug, created_at")
+    .in("referred_by", uplineIds)
+    .order("created_at", { ascending: false })
+    .limit(L1_LIST_LIMIT);
+  return mapTeamRows(data ?? []);
+}
 
 function levelFromMetadata(meta: unknown): string | null {
   if (!meta || typeof meta !== "object") return null;
@@ -74,13 +108,25 @@ export async function getMemberReferrals(
     l2Count = l2Ids.length;
   }
 
+  let l3Ids: string[] = [];
   let l3Count = 0;
   if (l2Ids.length > 0) {
-    const { count } = await admin
+    const { data: l3All } = await admin
       .from("profiles")
-      .select("*", { count: "exact", head: true })
+      .select("id")
       .in("referred_by", l2Ids);
-    l3Count = count ?? 0;
+    l3Ids = (l3All ?? []).map((r) => r.id);
+    l3Count = l3Ids.length;
+  }
+
+  const teamUserIds = [...l1Ids, ...l2Ids, ...l3Ids];
+  let teamTotalBots = 0;
+  if (teamUserIds.length > 0) {
+    const { count } = await admin
+      .from("user_bots")
+      .select("*", { count: "exact", head: true })
+      .in("user_id", teamUserIds);
+    teamTotalBots = count ?? 0;
   }
 
   const { data: l1List } = await admin
@@ -90,12 +136,12 @@ export async function getMemberReferrals(
     .order("created_at", { ascending: false })
     .limit(L1_LIST_LIMIT);
 
-  const l1Team: ReferralTeamMember[] = (l1List ?? []).map((row) => ({
-    memberCode: row.member_code,
-    displayName: row.display_name,
-    planSlug: row.plan_slug,
-    joinedAt: row.created_at,
-  }));
+  const l1Team = mapTeamRows(l1List ?? []);
+
+  const [l2Team, l3Team] = await Promise.all([
+    listTeamByUplineIds(admin, l1Ids),
+    listTeamByUplineIds(admin, l2Ids),
+  ]);
 
   const { data: ledgerRows } = await admin
     .from("wallet_ledger")
@@ -146,9 +192,12 @@ export async function getMemberReferrals(
     inviteUrl,
     rates: REFERRAL_LEVELS,
     teamCounts: { l1: l1Count, l2: l2Count, l3: l3Count },
+    teamTotalBots,
     earningsByLevel,
     totalEarnings,
     l1Team,
+    l2Team,
+    l3Team,
     recentCommissions,
   };
 }

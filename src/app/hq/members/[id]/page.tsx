@@ -8,6 +8,7 @@ import { MemberSelfPanel } from "@/components/hq/MemberSelfPanel";
 import { getHqSession } from "@/lib/hq/auth";
 import { planBySlug } from "@/lib/plans";
 import { dateTime, humanize, php } from "@/lib/hq/format";
+import { formatMemberId } from "@/lib/member-id";
 import { WITHDRAWAL_LIST_VISIBLE } from "@/lib/withdrawals";
 import { getHqTimeContext } from "@/lib/hq/now";
 
@@ -70,7 +71,9 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
               {isStaff && <StatusBadge status={staffRole!} label={staffRole === "super_admin" ? "Super admin" : "HQ staff"} />}
               {p.agent_status !== "none" && <StatusBadge status={p.agent_status} label={`Agent ${p.agent_status}`} />}
             </div>
-            <p className="mt-0.5 font-mono text-xs text-slate-400">TVP{p.member_code} · ref {p.referral_code}</p>
+            <p className="mt-0.5 font-mono text-xs text-slate-400">
+              {formatMemberId(p.member_code)}
+            </p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
               <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{authUser?.email ?? "—"}</span>
               <span className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />Joined {dateTime(p.created_at)}</span>
@@ -175,7 +178,16 @@ async function MemberDetail({ params }: { params: Promise<{ id: string }> }) {
             <div>
               <dt className="text-[11px] text-slate-500">Invited by</dt>
               <dd className="text-slate-200">
-                {referrer ? <Link className="text-sky-300 hover:underline" href={`/hq/members/${referrer.id}`}>TVP{referrer.member_code}</Link> : "—"}
+                {referrer ? (
+                  <Link
+                    className="text-sky-300 hover:underline"
+                    href={`/hq/members/${referrer.id}`}
+                  >
+                    {formatMemberId(referrer.member_code)}
+                  </Link>
+                ) : (
+                  "—"
+                )}
               </dd>
             </div>
             <div><dt className="text-[11px] text-slate-500">Members invited</dt><dd className="flex items-center gap-1 text-slate-200"><Users className="h-3.5 w-3.5" />{refRes.count ?? 0}</dd></div>

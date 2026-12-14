@@ -13,6 +13,13 @@ export type MemberNotification = {
   createdAt: string;
 };
 
+/** Stable sort key for same-day reminder rows (not “now” on every fetch). */
+function manilaDayAnchorIso(ymd: string, minutesFromMidnight: number): string {
+  const h = Math.floor(minutesFromMidnight / 60);
+  const m = minutesFromMidnight % 60;
+  return `${ymd}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00+08:00`;
+}
+
 export async function getMemberNotifications(
   userId: string,
 ): Promise<MemberNotification[]> {
@@ -29,7 +36,7 @@ export async function getMemberNotifications(
       title: "Daily check-in available",
       body: `Claim ${formatPhp(DAILY_CHECKIN_PHP)} on Tasks — once per day for all plans.`,
       href: "/task",
-      createdAt: new Date().toISOString(),
+      createdAt: manilaDayAnchorIso(today, 8 * 60),
     });
   }
 
@@ -41,7 +48,7 @@ export async function getMemberNotifications(
       title: "Episode tasks remaining",
       body: `Watch ${left} more earning episode${left === 1 ? "" : "s"} today (${todayProgress}/${todayTargetActive}).`,
       href: "/media",
-      createdAt: new Date().toISOString(),
+      createdAt: manilaDayAnchorIso(today, 8 * 60 + 1),
     });
   }
 
@@ -171,6 +178,57 @@ export async function getMemberNotifications(
       href: "/wallet",
       createdAt: row.created_at,
     });
+  }
+
+  const { data: supportTickets } = await admin
+    .from("support_tickets")
+    .select("id, subject")
+    .eq("user_id", userId);
+
+  if (supportTickets?.length) {
+    const ticketById = new Map(supportTickets.map((t) => [t.id, t.subject]));
+    const ticketIds = supportTickets.map((t) => t.id);
+    const { data: allMessages } = await admin
+      .from("support_ticket_messages")
+      .select("id, ticket_id, author_role, body, created_at")
+      .in("ticket_id", ticketIds)
+      .order("created_at", { ascending: false });
+
+    const latestSupportByTicket = new Map<
+      string,
+      { id: string; body: string; created_at: string }
+    >();
+    const latestMemberAtByTicket = new Map<string, string>();
+
+    for (const msg of allMessages ?? []) {
+      if (msg.author_role === "support" && !latestSupportByTicket.has(msg.ticket_id)) {
+        latestSupportByTicket.set(msg.ticket_id, {
+          id: msg.id,
+          body: msg.body,
+          created_at: msg.created_at,
+        });
+      }
+      if (msg.author_role === "member" && !latestMemberAtByTicket.has(msg.ticket_id)) {
+        latestMemberAtByTicket.set(msg.ticket_id, msg.created_at);
+      }
+    }
+
+    for (const [ticketId, supportMsg] of latestSupportByTicket) {
+      const lastMemberAt = latestMemberAtByTicket.get(ticketId);
+      if (lastMemberAt && lastMemberAt >= supportMsg.created_at) continue;
+
+      const subject = ticketById.get(ticketId) ?? "Your ticket";
+      const preview = supportMsg.body.trim()
+        ? supportMsg.body.trim().slice(0, 100)
+        : "Sent an image with their reply.";
+      items.push({
+        id: `support-reply-${supportMsg.id}`,
+        title: "Support replied",
+        body: `${subject}: ${preview}`,
+        href: "/profile/help",
+        createdAt: supportMsg.created_at,
+      });
+    }
   }
 
   items.sort(

@@ -573,7 +573,7 @@ export function MediaView({ platforms }: { platforms: PlatformOption[] }) {
                 type="button"
                 onClick={clearSearch}
                 aria-label="Clear search"
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--color-card)]/15 text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, EmptyState, MemberCell, PageHeader, Pagination, TableSkeleton, table } from "@/components/hq/ui";
 import { FilterSelect } from "@/components/hq/controls";
 import { dateTime, humanize, php } from "@/lib/hq/format";
+import { formatMemberId } from "@/lib/member-id";
 import { getHqTimeContext } from "@/lib/hq/now";
 import {
   applyHiddenWithdrawalLedgerExclusion,
@@ -139,7 +140,7 @@ async function MemberFilterChip({ searchParams }: { searchParams: Promise<Params
     .maybeSingle();
   return (
     <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-sky-400/10 px-3 py-1 text-xs text-sky-200 ring-1 ring-sky-400/30">
-      Showing {data?.display_name || `TVP${data?.member_code ?? ""}`} only
+      Showing {data?.display_name || formatMemberId(data?.member_code)} only
       <Link href={href({ ...params, member: undefined }, 1)} className="font-semibold text-white hover:underline">
         Clear
       </Link>

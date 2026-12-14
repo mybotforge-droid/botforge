@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { MemberHeader } from "@/components/member/MemberHeader";
+import { MintHeader } from "@/components/mint/MintHeader";
 import { MemberTasksSection } from "@/components/member/MemberTasksSection";
 import type { MemberPackagesPayload } from "@/lib/member-packages";
 
@@ -48,10 +48,9 @@ export function TaskView() {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <MemberHeader variant="profile" />
+      <MintHeader variant="title" title="Tasks" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <h1 className="text-xl font-bold text-white">Tasks</h1>
+        <div className="mb-4 flex items-center justify-end gap-2">
           <Link
             href="/packages"
             className="text-xs font-medium text-sky-300 underline-offset-2 hover:underline"
@@ -61,7 +60,7 @@ export function TaskView() {
         </div>
 
         {loading && (
-          <p className="text-center text-sm text-slate-500">Loading…</p>
+          <p className="text-center text-sm text-[var(--color-muted-foreground)]">Loading…</p>
         )}
 
         {data && (

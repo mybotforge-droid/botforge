@@ -6,7 +6,6 @@ import {
   CalendarDays,
   Check,
   Copy,
-  Crown,
   Hash,
   Loader2,
   Mail,
@@ -15,46 +14,65 @@ import {
 } from "lucide-react";
 import { SubPageHeader } from "@/components/member/SubPageHeader";
 import { AvatarPicker } from "@/components/member/AvatarPicker";
-import { GlossIcon, GlossPanel, type Tone } from "@/components/member/ProfileGloss";
 import { createClient } from "@/lib/supabase/client";
-import { planBySlug } from "@/lib/plans";
 import { formatDateManila } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 type Account = {
   email: string;
-  memberCode: string;
+  referralCode: string;
   displayName: string;
   avatarUrl: string | null;
-  planSlug: string;
   createdAt: string;
 };
 
 const MAX_NAME = 40;
 
+const ICON_STYLES: Record<string, string> = {
+  blue: "bg-sky-100 text-sky-700",
+  purple: "bg-violet-100 text-violet-700",
+  gold: "bg-amber-100 text-amber-800",
+  green: "bg-emerald-100 text-emerald-700",
+};
+
 function InfoRow({
-  icon,
+  icon: Icon,
   tone,
   label,
   value,
   action,
 }: {
   icon: LucideIcon;
-  tone: Tone;
+  tone: keyof typeof ICON_STYLES;
   label: string;
   value: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 px-3 py-2.5">
-      <GlossIcon icon={icon} tone={tone} size="h-9 w-9" />
+    <div className="flex items-center gap-3 px-4 py-3.5">
+      <span
+        className={cn(
+          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+          ICON_STYLES[tone],
+        )}
+      >
+        <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] uppercase tracking-wider text-sky-200/70">{label}</p>
-        <p className="truncate text-sm font-semibold text-white">{value}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          {label}
+        </p>
+        <p className="truncate text-sm font-semibold text-[var(--color-foreground)]">
+          {value}
+        </p>
       </div>
       {action}
     </div>
   );
 }
+
+const cardClass =
+  "rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_8px_30px_rgba(15,23,42,0.06)]";
 
 export function AccountView() {
   const [account, setAccount] = useState<Account | null>(null);
@@ -69,16 +87,15 @@ export function AccountView() {
       if (!user) return;
       const { data } = await supabase
         .from("profiles")
-        .select("member_code, display_name, avatar_url, plan_slug, created_at")
+        .select("referral_code, display_name, avatar_url, created_at")
         .eq("id", user.id)
         .single();
       if (!data) return;
       setAccount({
         email: user.email ?? "—",
-        memberCode: data.member_code,
+        referralCode: data.referral_code,
         displayName: data.display_name ?? "",
         avatarUrl: data.avatar_url,
-        planSlug: data.plan_slug,
         createdAt: data.created_at,
       });
       setName(data.display_name ?? "");
@@ -111,20 +128,20 @@ export function AccountView() {
     setMessage({ ok: true, text: "Display name updated." });
   }
 
-  async function copyId() {
+  async function copyReferralCode() {
     if (!account) return;
-    await navigator.clipboard.writeText(`TVP${account.memberCode}`);
+    await navigator.clipboard.writeText(account.referralCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-[var(--color-background)]">
       <SubPageHeader title="Account Information" />
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-8">
         <motion.div
           className="flex flex-col items-center gap-2 py-2"
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
         >
           <AvatarPicker
@@ -132,105 +149,108 @@ export function AccountView() {
             avatarUrl={account?.avatarUrl ?? null}
             onChange={(url) => setAccount((a) => (a ? { ...a, avatarUrl: url } : a))}
           />
-          <p className="text-xs text-sky-200/70">Tap to change your profile photo</p>
+          <p className="text-xs text-[var(--color-muted-foreground)]">
+            Tap to change your profile photo
+          </p>
         </motion.div>
 
         <motion.form
           onSubmit={save}
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
+          className={cn(cardClass, "p-4")}
         >
-          <GlossPanel className="p-3">
-            <label htmlFor="display-name" className="text-[11px] uppercase tracking-wider text-sky-200/70">
-              Display name
-            </label>
-            <div className="mt-1.5 flex gap-2">
-              <input
-                id="display-name"
-                value={name}
-                maxLength={MAX_NAME}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setMessage(null);
-                }}
-                placeholder="Your name"
-                disabled={!account}
-                className="min-w-0 flex-1 rounded-xl border border-sky-400/35 bg-[#020b1f]/80 px-3 py-2.5 text-white outline-none placeholder:text-slate-500 focus:border-sky-300/70 focus:shadow-[0_0_16px_rgba(56,160,255,0.25)]"
-              />
-              <motion.button
-                type="submit"
-                disabled={!dirty || !valid || saving}
-                whileTap={{ scale: 0.96 }}
-                className="flex w-20 items-center justify-center rounded-xl border border-sky-200/60 bg-gradient-to-b from-[#4fb4ff] to-[#1560e8] text-sm font-bold text-white disabled:opacity-40"
-              >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
-              </motion.button>
-            </div>
-            <div className="mt-1.5 flex justify-between text-[11px]">
-              <AnimatePresence mode="wait">
-                {message ? (
-                  <motion.span
-                    key={message.text}
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className={message.ok ? "text-emerald-300" : "text-rose-300"}
-                  >
-                    {message.text}
-                  </motion.span>
-                ) : (
-                  <span className="text-slate-500">
-                    {trimmed.length > 0 && trimmed.length < 2 ? "At least 2 characters" : ""}
-                  </span>
-                )}
-              </AnimatePresence>
-              <span className="text-slate-500">
-                {name.length}/{MAX_NAME}
-              </span>
-            </div>
-          </GlossPanel>
+          <label
+            htmlFor="display-name"
+            className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+          >
+            Display name
+          </label>
+          <div className="mt-2 flex gap-2">
+            <input
+              id="display-name"
+              value={name}
+              maxLength={MAX_NAME}
+              onChange={(e) => {
+                setName(e.target.value);
+                setMessage(null);
+              }}
+              placeholder="Your name"
+              disabled={!account}
+              className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm font-medium text-[var(--color-foreground)] outline-none placeholder:text-[var(--color-muted-foreground)] focus:border-violet-400 focus:ring-2 focus:ring-violet-400/25"
+            />
+            <motion.button
+              type="submit"
+              disabled={!dirty || !valid || saving}
+              whileTap={{ scale: 0.97 }}
+              className="flex w-[4.5rem] shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-sm font-bold text-white shadow-md disabled:opacity-40"
+            >
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+            </motion.button>
+          </div>
+          <div className="mt-2 flex justify-between text-[11px]">
+            <AnimatePresence mode="wait">
+              {message ? (
+                <motion.span
+                  key={message.text}
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className={
+                    message.ok ? "font-medium text-emerald-600" : "font-medium text-rose-600"
+                  }
+                >
+                  {message.text}
+                </motion.span>
+              ) : (
+                <span className="text-[var(--color-muted-foreground)]">
+                  {trimmed.length > 0 && trimmed.length < 2 ? "At least 2 characters" : ""}
+                </span>
+              )}
+            </AnimatePresence>
+            <span className="tabular-nums text-[var(--color-muted-foreground)]">
+              {name.length}/{MAX_NAME}
+            </span>
+          </div>
         </motion.form>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.06 }}
+          transition={{ delay: 0.05 }}
+          className={cn(cardClass, "divide-y divide-[var(--color-border)]")}
         >
-          <GlossPanel className="divide-y divide-white/10">
-            <InfoRow icon={Mail} tone="blue" label="Email" value={account?.email ?? "…"} />
-            <InfoRow
-              icon={Hash}
-              tone="purple"
-              label="Member ID"
-              value={account ? `TVP${account.memberCode}` : "…"}
-              action={
-                <button
-                  type="button"
-                  onClick={copyId}
-                  aria-label="Copy member ID"
-                  className="rounded-full bg-white/10 p-2 text-sky-100 hover:bg-white/20"
-                >
-                  {copied ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />}
-                </button>
-              }
-            />
-            <InfoRow
-              icon={Crown}
-              tone="gold"
-              label="Current plan"
-              value={account ? (planBySlug(account.planSlug)?.name ?? account.planSlug) : "…"}
-            />
-            <InfoRow
-              icon={CalendarDays}
-              tone="green"
-              label="Member since"
-              value={account ? formatDateManila(account.createdAt) : "…"}
-            />
-          </GlossPanel>
-        </motion.div>
+          <InfoRow icon={Mail} tone="blue" label="Email" value={account?.email ?? "…"} />
+          <InfoRow
+            icon={Hash}
+            tone="purple"
+            label="Referral code"
+            value={account ? account.referralCode : "…"}
+            action={
+              <button
+                type="button"
+                onClick={copyReferralCode}
+                aria-label="Copy referral code"
+                className="rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)]/50 p-2 text-[var(--color-muted-foreground)] transition hover:bg-violet-50 hover:text-violet-700"
+              >
+                {copied ? (
+                  <Check className="h-4 w-4 text-emerald-600" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </button>
+            }
+          />
+          <InfoRow
+            icon={CalendarDays}
+            tone="green"
+            label="Member since"
+            value={account ? formatDateManila(account.createdAt) : "…"}
+          />
+        </motion.section>
 
-        <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-500">
-          <User className="h-3 w-3" />
+        <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-[var(--color-muted-foreground)]">
+          <User className="h-3.5 w-3.5 shrink-0" />
           To change your email, contact support.
         </p>
       </div>
