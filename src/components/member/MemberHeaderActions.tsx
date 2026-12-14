@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bell } from "lucide-react";
 import { MemberNotificationsPanel } from "@/components/member/MemberNotificationsSheet";
 import { ProfileMenu } from "@/components/member/ProfileMenu";
+import { AppDownloadHeaderMenu } from "@/components/member/AppDownloadHeaderMenu";
 import { TelegramHeaderLink } from "@/components/member/TelegramHeaderLink";
 import type { MemberNotification } from "@/lib/member-notifications";
 import { notificationAllowed, usePreferences } from "@/lib/preferences";
@@ -137,6 +138,7 @@ export function MemberHeaderActions({
     <div className={`flex shrink-0 items-center gap-2 ${className ?? ""}`}>
       {trailing}
       <TelegramHeaderLink />
+      <AppDownloadHeaderMenu />
       <div ref={notificationsRef} className="relative">
         <button
           type="button"

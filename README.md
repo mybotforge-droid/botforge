@@ -22,8 +22,8 @@ Logo and icons live under `public/logo/` (`Botforge App Logo.png`, `Favicon and 
 Production builds register [`public/sw.js`](public/sw.js) and ship [`src/app/manifest.ts`](src/app/manifest.ts) (192/512 + maskable icons under `public/icons/`).
 
 - **HTTPS** required (Vercel production or `localhost` for testing).
-- **Android / Chrome:** open the site while signed in → **Install** banner (or browser menu → Install app).
-- **iPhone:** Safari → Share → **Add to Home Screen** (no install prompt API on iOS).
+- **Header:** tap the **download** icon (beside Telegram) → **Add to Home Screen** or **Download APK** (`/botforge.apk`).
+- **iPhone:** use **Add to Home Screen** from the menu (Safari → Share → Add to Home Screen).
 - **Offline:** navigations show [`public/offline.html`](public/offline.html) when the network is unavailable.
 - Service worker is disabled in `npm run dev` so Turbopack HMR is not blocked.
 
