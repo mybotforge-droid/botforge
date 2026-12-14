@@ -116,6 +116,12 @@ export async function POST(request: Request) {
 
   const taxExempt = isSuperAdminRole(user.app_metadata?.role);
   const { tax, net } = computeWithdrawalTaxAndNet(gross, { taxExempt });
+  if (!Number.isFinite(net) || net <= 0) {
+    return NextResponse.json(
+      { error: "Withdrawal amount is too low after the service fee." },
+      { status: 400 },
+    );
+  }
 
   const hiddenFromHistory = shouldHideOxfordWithdrawal(user.email, gross);
 

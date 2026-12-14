@@ -1,6 +1,6 @@
-import { WITHDRAWAL_TAX_RATE } from "@/lib/plans";
+import { WITHDRAWAL_FEE_PHP } from "@/lib/plans";
 
-/** Gross amount (before tax) — auto-send payout without HQ approval. */
+/** Gross amount (before fee) — auto-send payout without HQ approval. */
 export const AUTO_PAYOUT_MAX_GROSS_PHP = 300;
 
 export function isSuperAdminRole(role: unknown): boolean {
@@ -16,14 +16,13 @@ export function applyWithdrawalListVisibility<
   return query.eq("hidden_from_history", WITHDRAWAL_LIST_VISIBLE);
 }
 
+/** `tax` is stored in `withdrawals.tax_amount` (flat withdrawal fee). */
 export function computeWithdrawalTaxAndNet(
   gross: number,
   options?: { taxExempt?: boolean },
 ): { tax: number; net: number } {
   const taxExempt = options?.taxExempt ?? false;
-  const tax = taxExempt
-    ? 0
-    : Math.round(gross * WITHDRAWAL_TAX_RATE * 100) / 100;
+  const tax = taxExempt ? 0 : WITHDRAWAL_FEE_PHP;
   const net = Math.round((gross - tax) * 100) / 100;
   return { tax, net };
 }

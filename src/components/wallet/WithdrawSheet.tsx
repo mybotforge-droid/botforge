@@ -35,6 +35,8 @@ import {
   type WithdrawMethod,
 } from "@/lib/starpago";
 import { cn } from "@/lib/utils";
+import { WITHDRAWAL_FEE_PHP } from "@/lib/plans";
+import { computeWithdrawalTaxAndNet } from "@/lib/withdrawals";
 
 type Props = {
   open: boolean;
@@ -97,6 +99,17 @@ export function WithdrawSheet({
   const [gotymeBlocked09, setGotymeBlocked09] = useState(false);
 
   const isGotyme = destinationType === "gotyme";
+  const grossPreview = Number(amount);
+  const feePreview =
+    Number.isFinite(grossPreview) && grossPreview > 0
+      ? computeWithdrawalTaxAndNet(grossPreview, { taxExempt }).tax
+      : taxExempt
+        ? 0
+        : WITHDRAWAL_FEE_PHP;
+  const netPreview =
+    Number.isFinite(grossPreview) && grossPreview > 0
+      ? computeWithdrawalTaxAndNet(grossPreview, { taxExempt }).net
+      : null;
 
   useEffect(() => {
     if (!open) return;
@@ -216,7 +229,9 @@ export function WithdrawSheet({
                     ₱{maxAmount.toFixed(2)}
                   </span>
                   {" · "}
-                  {taxExempt ? "no tax" : "10% tax"}
+                  {taxExempt
+                    ? "no fee"
+                    : `₱${WITHDRAWAL_FEE_PHP} fee per request`}
                   {" · min ₱200"}
                 </p>
               </div>
@@ -242,6 +257,20 @@ export function WithdrawSheet({
                 />
               </div>
             </div>
+            {netPreview != null && netPreview > 0 ? (
+              <p className={cn(sheetHint, "mt-1.5 tabular-nums")}>
+                You receive{" "}
+                <span className={cn(sheetAccent, "font-semibold")}>
+                  ₱{netPreview.toFixed(2)}
+                </span>
+                {feePreview > 0 ? (
+                  <>
+                    {" "}
+                    after ₱{feePreview.toFixed(2)} fee
+                  </>
+                ) : null}
+              </p>
+            ) : null}
           </div>
 
           <EwalletMethodDropdown

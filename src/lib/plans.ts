@@ -180,7 +180,8 @@ export const MIN_WITHDRAWAL_PHP = 200;
 /** Single request cap (balance check still applies). */
 export const MAX_WITHDRAWAL_PHP = 100_000;
 export const MAX_TOPUP_PHP = 100_000;
-export const WITHDRAWAL_TAX_RATE = 0.1;
+/** Flat service fee deducted from each withdrawal request (gross amount entered by member). */
+export const WITHDRAWAL_FEE_PHP = 10;
 export const DAILY_CHECKIN_PHP = 5;
 
 /** One-time credit on the deposit wallet when a new account is created. */
