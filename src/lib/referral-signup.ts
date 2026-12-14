@@ -54,5 +54,11 @@ export function signupReferralErrorMessage(err: string): string {
   if (lower.includes("email not confirmed")) {
     return "Confirm your email from the message we sent, then sign in.";
   }
+  if (
+    lower.includes("database error saving new user") ||
+    lower.includes("unexpected_failure")
+  ) {
+    return "We could not finish creating your account. Please try again in a moment or contact support if this continues.";
+  }
   return err;
 }
