@@ -36,6 +36,9 @@ yarn-error.log*
 # one-off Supabase migration artifacts (may contain PII)
 /scripts/migration-export/
 
+# Cursor agent skills (local tooling; not part of the app)
+.cursor/
+
 # vercel
 .vercel
 

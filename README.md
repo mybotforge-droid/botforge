@@ -15,11 +15,7 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in Supabase, paymen
 
 ## Brand assets
 
-Edit `public/assets/branding/mintagent-logo.png`, then:
-
-```bash
-python scripts/build-brand-assets.py
-```
+Logo and icons live under `public/logo/` (`Botforge App Logo.png`, `Favicon and PWA icon.png`).
 
 ## Database
 

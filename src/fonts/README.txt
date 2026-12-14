@@ -1,1 +1,2 @@
-App typography: Poppins + Geist Mono (next/font/google — see src/app/layout.tsx).
+App typography: Poppins + Geist Mono (see src/app/layout.tsx).
+No local font files are bundled.
