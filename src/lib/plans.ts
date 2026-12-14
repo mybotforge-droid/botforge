@@ -185,7 +185,7 @@ export const WITHDRAWAL_FEE_PHP = 10;
 export const DAILY_CHECKIN_PHP = 5;
 
 /** One-time credit on the deposit wallet when a new account is created. */
-export const SIGNUP_BONUS_PHP = 30;
+export const SIGNUP_BONUS_PHP = 20;
 /** L1 direct, L2, L3 — share of qualifying purchase amount. */
 export const REFERRAL_RATES = { a: 0.2, b: 0.02, c: 0.01 } as const;
 export const REFERRAL_LEVELS = [
