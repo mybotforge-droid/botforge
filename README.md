@@ -37,13 +37,14 @@ Active bots receive one **daily earnings** ledger entry per calendar day at **11
 
 1. Set `CRON_SECRET` in Vercel (and `.env.local` for manual runs). Vercel cron calls send `Authorization: Bearer <CRON_SECRET>` and `x-vercel-cron: 1`.
 2. Deploy so `vercel.json` registers the cron job (avoid a second dashboard cron on a different UTC schedule).
+3. Set the Vercel **production domain** to `www.mybotforge.com` (or disable apex→www redirect). Cron invokes the production host; `mybotforge.com` alone returns **308** to www and scheduled cron may never reach the route.
 
 **Referral commissions** on bot activations are credited to L1–L3 withdrawal wallets inside `purchase_user_bot` (immediate; idempotent per bot/level). Apply migration `20261215180000_bot_purchase_referral_commissions.sql`.
 
 Manual backfill (bypasses the 23:59 time guard):
 
 ```bash
-curl -X POST "https://mybotforge.com/api/cron/bot-accrue?accrual_date=YYYY-MM-DD" \
+curl -X POST "https://www.mybotforge.com/api/cron/bot-accrue?accrual_date=YYYY-MM-DD" \
   -H "Authorization: Bearer $CRON_SECRET"
 ```
 

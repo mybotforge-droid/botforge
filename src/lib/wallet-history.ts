@@ -19,7 +19,7 @@ const DEPOSIT_ENTRY_TYPES = [
 ] as const;
 const WITHDRAWAL_ENTRY_TYPES = ["withdrawal_request", "withdrawal_refund"] as const;
 const COMMISSION_ENTRY_TYPES = ["referral_ad", "referral_upgrade", "agent_sale"] as const;
-const BOT_ENTRY_TYPES = ["drama_episode", "ad_reward"] as const;
+const BOT_ENTRY_TYPES = ["drama_episode", "ad_reward", "bot_daily_accrual"] as const;
 
 export const ALL_HISTORY_ENTRY_TYPES = [
   ...DEPOSIT_ENTRY_TYPES,
@@ -64,4 +64,5 @@ export const HISTORY_ENTRY_LABELS: Record<string, string> = {
   agent_sale: "Referral commission",
   drama_episode: "Bot earnings",
   ad_reward: "Bot earnings",
+  bot_daily_accrual: "Bot daily earnings",
 };

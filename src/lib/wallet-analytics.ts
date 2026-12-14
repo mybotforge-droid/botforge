@@ -12,7 +12,7 @@ const TEAM_TYPES = new Set(["referral_ad", "referral_upgrade", "agent_sale"]);
 const PERK_TYPES = new Set(["daily_checkin", "starpago_deposit"]);
 
 /** Bot withdrawal profit (episodes / ads), not check-ins or deposits. */
-const BOT_PROFIT_TYPES = new Set(["drama_episode", "ad_reward"]);
+const BOT_PROFIT_TYPES = new Set(["drama_episode", "ad_reward", "bot_daily_accrual"]);
 
 /** Referral commission credits on the withdrawal wallet. */
 const REFERRAL_COMMISSION_TYPES = TEAM_TYPES;

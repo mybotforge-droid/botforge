@@ -37,11 +37,12 @@ Last reviewed: 2026-03-15. Wallet **cash-in / cash-out business rules** are unch
 ## Production ops reminders
 
 1. `NEXT_PUBLIC_APP_URL=https://mybotforge.com`
-2. `CRON_SECRET` set in Vercel only
-3. `STARPAGO_CALLBACK_IPS` matches StarPago notify egress
-4. `SUPABASE_SERVICE_ROLE_KEY` server-only (Vercel env, not exposed to browser)
-5. Enable Turnstile keys for login abuse resistance
-6. `WITHDRAWAL_NOTIFY_EMAIL=mybotforge@gmail.com` for withdrawal ops alerts (Resend)
+2. `CRON_SECRET` set in Vercel only (must match manual backfill Bearer token)
+3. Vercel **production domain** is `www.mybotforge.com` so `/api/cron/bot-accrue` is not skipped by apex `308` redirect
+4. `STARPAGO_CALLBACK_IPS` matches StarPago notify egress
+5. `SUPABASE_SERVICE_ROLE_KEY` server-only (Vercel env, not exposed to browser)
+6. Enable Turnstile keys for login abuse resistance
+7. `WITHDRAWAL_NOTIFY_EMAIL=mybotforge@gmail.com` for withdrawal ops alerts (Resend)
 
 ## Rate limits (POST, per IP per instance)
 

@@ -120,7 +120,7 @@ export function BotsView() {
               <span className="font-bold text-violet-700">
                 every 11:59 PM (Manila Time, GMT+8)
               </span>{" "}
-              and will be added to your earnings automatically.
+              and will be added to your wallet automatically.
             </p>
           </motion.div>
 

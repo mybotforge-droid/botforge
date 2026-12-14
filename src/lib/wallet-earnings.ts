@@ -2,6 +2,7 @@
 export const WITHDRAWAL_EARNING_ENTRY_TYPES = [
   "drama_episode",
   "ad_reward",
+  "bot_daily_accrual",
   "daily_checkin",
   "referral_ad",
   "referral_upgrade",
