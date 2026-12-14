@@ -51,5 +51,8 @@ export function signupReferralErrorMessage(err: string): string {
   if (lower.includes("location_required")) {
     return "Select your city or municipality from the list to continue.";
   }
+  if (lower.includes("email not confirmed")) {
+    return "Confirm your email from the message we sent, then sign in.";
+  }
   return err;
 }

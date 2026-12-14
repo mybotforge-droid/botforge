@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Key, MapPin, User } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { AuthField } from "@/components/auth/AuthField";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import {
@@ -76,34 +75,26 @@ function SignupForm() {
     setLoading(true);
     setError(null);
 
-    const check = await fetch("/api/auth/validate-referral", {
+    const res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({
+        email,
+        password,
+        displayName: displayName.trim() || undefined,
+        referralCode: code,
+        city_municipality: location.city,
+        province: location.province,
+      }),
     });
-    if (!check.ok) {
-      const body = (await check.json().catch(() => ({}))) as { error?: string };
-      setLoading(false);
-      setError(body.error ?? "Invalid referral code.");
-      return;
-    }
-
-    const supabase = createClient();
-    const { error: err } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          display_name: displayName.trim() || undefined,
-          referral_code: code,
-          city_municipality: location.city,
-          province: location.province,
-        },
-      },
-    });
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
     setLoading(false);
-    if (err) {
-      setError(signupReferralErrorMessage(err.message));
+    if (!res.ok) {
+      setError(
+        body.error
+          ? signupReferralErrorMessage(body.error)
+          : "Could not create your account. Please try again.",
+      );
       return;
     }
     try {

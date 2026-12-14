@@ -1,8 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { manilaViewDate } from "@/lib/drama-access";
 import { daysRemainingUntil, formatDateManila, formatPhp } from "@/lib/format";
 import { getMemberPackages } from "@/lib/member-packages";
-import { DAILY_CHECKIN_PHP } from "@/lib/plans";
+import { SIGNUP_BONUS_PHP } from "@/lib/plans";
+import { ensureSignupBonus } from "@/lib/signup-bonus";
 import { applyWithdrawalListVisibility } from "@/lib/withdrawals";
 
 export type MemberNotification = {
@@ -13,50 +13,59 @@ export type MemberNotification = {
   createdAt: string;
 };
 
-/** Stable sort key for same-day reminder rows (not “now” on every fetch). */
-function manilaDayAnchorIso(ymd: string, minutesFromMidnight: number): string {
-  const h = Math.floor(minutesFromMidnight / 60);
-  const m = minutesFromMidnight % 60;
-  return `${ymd}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00+08:00`;
-}
-
 export async function getMemberNotifications(
   userId: string,
 ): Promise<MemberNotification[]> {
   const admin = createAdminClient();
   const now = Date.now();
-  const today = manilaViewDate();
   const items: MemberNotification[] = [];
-
-  const packages = await getMemberPackages(userId);
-  const checkinTask = packages.globalTasks.find((t) => t.id === "checkin");
-  if (checkinTask && !checkinTask.done) {
-    items.push({
-      id: `checkin-${today}`,
-      title: "Daily check-in available",
-      body: `Claim ${formatPhp(DAILY_CHECKIN_PHP)} on Tasks — once per day for all plans.`,
-      href: "/task",
-      createdAt: manilaDayAnchorIso(today, 8 * 60),
-    });
-  }
-
-  const { todayProgress, todayTargetActive } = packages.episodeTotals;
-  if (todayTargetActive > todayProgress) {
-    const left = todayTargetActive - todayProgress;
-    items.push({
-      id: `episodes-${today}`,
-      title: "Episode tasks remaining",
-      body: `Watch ${left} more earning episode${left === 1 ? "" : "s"} today (${todayProgress}/${todayTargetActive}).`,
-      href: "/media",
-      createdAt: manilaDayAnchorIso(today, 8 * 60 + 1),
-    });
-  }
 
   const { data: profile } = await admin
     .from("profiles")
-    .select("drama_access_ends_at, subscription_ends_at, trial_ends_at, plan_slug")
+    .select(
+      "created_at, drama_access_ends_at, subscription_ends_at, trial_ends_at, plan_slug",
+    )
     .eq("id", userId)
     .single();
+
+  const packages = await getMemberPackages(userId);
+
+  const createdAt = profile?.created_at
+    ? new Date(profile.created_at).getTime()
+    : 0;
+  const isRecentMember = createdAt > 0 && now - createdAt < 30 * 86_400_000;
+
+  if (isRecentMember) {
+    await ensureSignupBonus(userId);
+  }
+
+  const { data: signupBonusRow } = await admin
+    .from("wallet_ledger")
+    .select("created_at")
+    .eq("user_id", userId)
+    .eq("entry_type", "signup_bonus")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (isRecentMember) {
+    items.push({
+      id: `welcome-${userId}`,
+      title: "Welcome to BOTFORGE",
+      body: "Your account is ready. Forge bots, grow your team, and manage your wallet from the app.",
+      href: "/home",
+      createdAt: profile?.created_at ?? new Date().toISOString(),
+    });
+    if (signupBonusRow) {
+      items.push({
+        id: `signup-bonus-${userId}`,
+        title: "Sign-up bonus received",
+        body: `${formatPhp(SIGNUP_BONUS_PHP)} was credited to your deposit wallet.`,
+        href: "/wallet",
+        createdAt: signupBonusRow.created_at,
+      });
+    }
+  }
 
   if (profile?.drama_access_ends_at) {
     const days = daysRemainingUntil(profile.drama_access_ends_at);
