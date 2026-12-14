@@ -22,11 +22,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How do I top up my wallet?",
-    a: "From Home or Wallet, tap Top up, choose an amount, and complete payment. Funds appear in your wallet balance once confirmed.",
+    a: "From Home, tap Top up, choose an amount, and complete payment. Funds appear in your wallet balance once confirmed.",
   },
   {
     q: "How long do withdrawals take?",
-    a: "Withdrawals are reviewed before payout to GCash, Maya, or GoTyme Bank. You can follow status under Wallet → History.",
+    a: "Withdrawals are reviewed before payout to GCash, Maya, or GoTyme Bank. You can follow status under Home → History.",
   },
   {
     q: "How do referrals work?",

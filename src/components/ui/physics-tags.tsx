@@ -144,15 +144,12 @@ export function PhysicsTags({
       Composite.add(engine.world, solids);
     };
 
-    let mouse: Matter.Mouse | null = null;
-    if (window.matchMedia("(pointer: fine)").matches) {
-      mouse = Mouse.create(host);
-      const m = mouse as Matter.Mouse & { mousewheel?: EventListener };
-      if (m.mousewheel) {
-        host.removeEventListener("wheel", m.mousewheel);
-        host.removeEventListener("mousewheel", m.mousewheel);
-        host.removeEventListener("DOMMouseScroll", m.mousewheel);
-      }
+    const mouse = Mouse.create(host);
+    const m = mouse as Matter.Mouse & { mousewheel?: EventListener };
+    if (m.mousewheel) {
+      host.removeEventListener("wheel", m.mousewheel);
+      host.removeEventListener("mousewheel", m.mousewheel);
+      host.removeEventListener("DOMMouseScroll", m.mousewheel);
     }
 
     const STEP = 1000 / 60;
@@ -180,7 +177,7 @@ export function PhysicsTags({
         const [bw, bh] = sizes[i];
         els[i].style.transform = `translate(${b.position.x - bw / 2}px, ${b.position.y - bh / 2}px) rotate(${b.angle}rad)`;
       });
-      const held = mouse && mouse.button !== -1;
+      const held = mouse.button !== -1;
       if (!held && bodies.every((b) => b.isSleeping)) running = false;
       else raf = requestAnimationFrame(tick);
     };
@@ -202,15 +199,13 @@ export function PhysicsTags({
       dropPhase = true;
       dropStartedAt = performance.now();
       build();
-      if (mouse) {
-        Composite.add(
-          engine.world,
-          MouseConstraint.create(engine, {
-            mouse,
-            constraint: { stiffness: 0.2, render: { visible: false } },
-          }),
-        );
-      }
+      Composite.add(
+        engine.world,
+        MouseConstraint.create(engine, {
+          mouse,
+          constraint: { stiffness: 0.2, render: { visible: false } },
+        }),
+      );
       host.dataset.live = "";
       wake();
     };
@@ -243,10 +238,8 @@ export function PhysicsTags({
       placeSolids();
       stir();
     });
-    if (mouse) {
-      host.addEventListener("pointerdown", stir);
-      host.addEventListener("pointermove", wake);
-    }
+    host.addEventListener("pointerdown", stir);
+    host.addEventListener("pointermove", wake);
 
     return () => {
       alive = false;
@@ -256,14 +249,14 @@ export function PhysicsTags({
       host.removeEventListener("pointerdown", stir);
       host.removeEventListener("pointermove", wake);
       Engine.clear(engine);
-      if (mouse) Mouse.clearSourceEvents(mouse);
+      Mouse.clearSourceEvents(mouse);
     };
   }, [items, gravity, bounce]);
 
   return (
     <div
       ref={box}
-      className={`group relative overflow-hidden select-none ${className}`}
+      className={`group relative touch-none overflow-hidden select-none ${className}`}
     >
       {children}
       <ul className="contents">

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect } from "react";
+import { motion } from "framer-motion";
 import { Bell, ChevronRight, Headphones, X } from "lucide-react";
 import { formatDateManila } from "@/lib/format";
 import type { MemberNotification } from "@/lib/member-notifications";
@@ -11,11 +10,10 @@ import { cn } from "@/lib/utils";
 type Props = {
   notifications: MemberNotification[];
   loading: boolean;
-  onClose: () => void;
-  onMarkRead: (id: string) => void;
+  onSelectNotification: (n: MemberNotification) => void;
 };
 
-function NotificationDetailModal({
+export function NotificationDetailModal({
   notification,
   onClose,
 }: {
@@ -108,24 +106,9 @@ function NotificationDetailModal({
 export function MemberNotificationsPanel({
   notifications,
   loading,
-  onClose,
-  onMarkRead,
+  onSelectNotification,
 }: Props) {
-  const [detail, setDetail] = useState<MemberNotification | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  function openDetail(n: MemberNotification) {
-    onMarkRead(n.id);
-    onClose();
-    setDetail(n);
-  }
-
   return (
-    <>
       <div className="flex max-h-[min(70vh,22rem)] w-[min(calc(100vw-2rem),20rem)] flex-col">
         <div className="shrink-0 border-b border-[var(--color-border)] px-4 py-3">
           <h2 className="text-lg font-bold text-[var(--color-foreground)]">
@@ -150,7 +133,7 @@ export function MemberNotificationsPanel({
                   <li key={n.id}>
                     <button
                       type="button"
-                      onClick={() => openDetail(n)}
+                      onClick={() => onSelectNotification(n)}
                       className={cn(
                         "flex w-full gap-3 rounded-xl px-2 py-2.5 text-left transition",
                         "hover:bg-[var(--color-muted)]/60",
@@ -190,22 +173,6 @@ export function MemberNotificationsPanel({
           )}
         </div>
       </div>
-
-      {mounted && detail
-        ? createPortal(
-            <AnimatePresence>
-              {detail ? (
-                <NotificationDetailModal
-                  key={detail.id}
-                  notification={detail}
-                  onClose={() => setDetail(null)}
-                />
-              ) : null}
-            </AnimatePresence>,
-            document.body,
-          )
-        : null}
-    </>
   );
 }
 

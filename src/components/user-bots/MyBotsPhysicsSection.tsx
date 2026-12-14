@@ -113,7 +113,10 @@ export function MyBotsPhysicsSection({
           items={physicsItems}
           gravity={0.9}
           bounce={0.4}
-          className="h-[min(22rem,56vw)] min-h-[17rem] w-full touch-pan-y"
+          className={cn(
+            "h-[min(22rem,56vw)] min-h-[17rem] w-full",
+            isHome ? "touch-none" : "touch-pan-y",
+          )}
           tagClassName="flex items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-semibold md:pr-4 md:text-base"
         >
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4">

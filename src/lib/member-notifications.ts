@@ -61,7 +61,7 @@ export async function getMemberNotifications(
         id: `signup-bonus-${userId}`,
         title: "Sign-up bonus received",
         body: `${formatPhp(SIGNUP_BONUS_PHP)} was credited to your deposit wallet.`,
-        href: "/wallet",
+        href: "/home",
         createdAt: signupBonusRow.created_at,
       });
     }
@@ -138,7 +138,7 @@ export async function getMemberNotifications(
         id: `withdrawal-pending-${row.id}`,
         title: "Withdrawal pending",
         body: `${formatPhp(Number(row.net_amount))} is processing.`,
-        href: "/wallet",
+        href: "/home",
         createdAt: row.requested_at,
       });
     } else if (row.status === "completed") {
@@ -146,7 +146,7 @@ export async function getMemberNotifications(
         id: `withdrawal-paid-${row.id}`,
         title: "Withdrawal sent",
         body: `${formatPhp(Number(row.net_amount))} was paid out.`,
-        href: "/wallet",
+        href: "/home",
         createdAt: at,
       });
     } else if (
@@ -163,7 +163,7 @@ export async function getMemberNotifications(
           ? `${formatPhp(Number(row.net_amount))} — refund pending. Check Wallet for details.`
           : row.failure_reason?.trim() ||
             `${formatPhp(Number(row.net_amount))} could not be completed. Funds were returned to your balance.`,
-        href: "/wallet",
+        href: "/home",
         createdAt: at,
       });
     }
@@ -184,7 +184,7 @@ export async function getMemberNotifications(
       id: `refund-${row.id}`,
       title: "Plan purchase refund",
       body: `${formatPhp(Number(row.amount))} was returned to your deposit balance.`,
-      href: "/wallet",
+      href: "/home",
       createdAt: row.created_at,
     });
   }

@@ -4,7 +4,7 @@ import { Card } from "@/components/hq/ui";
 
 const links = [
   {
-    href: "/wallet",
+    href: "/home",
     label: "Wallet",
     sub: "Top up, move between deposit & withdrawal, cash out",
     icon: Wallet,

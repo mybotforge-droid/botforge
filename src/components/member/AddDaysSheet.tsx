@@ -241,7 +241,7 @@ export function AddDaysSheet({ open, onClose, onPurchased }: Props) {
 
                   {short ? (
                     <Link
-                      href="/wallet"
+                      href="/home"
                       className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-amber-200/70 bg-gradient-to-b from-[#ffc83d] to-[#c77800] text-sm font-bold uppercase tracking-wide text-white"
                     >
                       <Wallet className="h-4 w-4" /> Top up to continue

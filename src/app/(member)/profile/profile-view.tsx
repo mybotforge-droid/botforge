@@ -251,7 +251,7 @@ export function ProfileView() {
           </div>
 
           <Link
-            href="/wallet"
+            href="/home"
             className="mt-4 block rounded-2xl bg-gradient-to-br from-[#4f46e5] via-[#6366f1] to-[#7c3aed] px-4 py-3.5 text-white shadow-md transition hover:brightness-[1.02] active:scale-[0.99]"
           >
             <p className="text-[10px] font-medium uppercase tracking-wide text-white/80">
@@ -330,7 +330,7 @@ export function ProfileView() {
               accent="bg-gradient-to-br from-violet-500 to-indigo-600"
             />
             <ActionTile
-              href="/wallet"
+              href="/home"
               icon={Wallet}
               label="Wallet"
               description="Top up and activity"

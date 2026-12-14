@@ -9,8 +9,8 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type");
-  const nextRaw = searchParams.get("next") ?? "/wallet";
-  const next = nextRaw.startsWith("/") ? nextRaw : "/wallet";
+  const nextRaw = searchParams.get("next") ?? "/home";
+  const next = nextRaw.startsWith("/") ? nextRaw : "/home";
 
   const supabase = await createClient();
 

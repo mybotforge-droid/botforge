@@ -176,7 +176,7 @@ export function ReferralsView() {
                   Recent commissions
                 </h2>
                 <Link
-                  href="/wallet"
+                  href="/home"
                   className="text-xs font-medium text-sky-300 underline-offset-2 hover:underline"
                 >
                   Wallet

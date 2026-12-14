@@ -219,7 +219,7 @@ export function HqShell({
               ))}
             </nav>
             <Link
-              href="/wallet"
+              href="/home"
               className="mb-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-sky-300/90 hover:bg-white/[0.04] hover:text-sky-200"
             >
               <MonitorSmartphone className="h-4 w-4" />
@@ -337,7 +337,7 @@ export function HqShell({
                       <NavLink key={item.href} item={item} pathname={pathname} compact onNavigate={() => setMoreOpen(false)} />
                     ))}
                   <Link
-                    href="/wallet"
+                    href="/home"
                     onClick={() => setMoreOpen(false)}
                     className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-sky-300"
                   >
