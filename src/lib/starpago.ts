@@ -279,21 +279,62 @@ export type StarpagoCreateOrderData = {
   message?: string;
 };
 
+export type StarpagoBalanceData = {
+  currency?: string;
+  payinValue?: number;
+  payoutValue?: number;
+  disableValue?: number;
+  sign?: string;
+};
+
 export class StarpagoRequestError extends Error {
   httpStatus?: number;
   apiCode?: number;
   apiMsg?: string;
+  cfRay?: string | null;
 
-  constructor(message: string, opts?: { httpStatus?: number; apiCode?: number; apiMsg?: string }) {
+  constructor(
+    message: string,
+    opts?: {
+      httpStatus?: number;
+      apiCode?: number;
+      apiMsg?: string;
+      cfRay?: string | null;
+    },
+  ) {
     super(message);
     this.name = "StarpagoRequestError";
     this.httpStatus = opts?.httpStatus;
     this.apiCode = opts?.apiCode;
     this.apiMsg = opts?.apiMsg;
+    this.cfRay = opts?.cfRay;
   }
 }
 
+/** User-facing message for HQ / admin API routes. */
+export function starpagoRequestErrorMessage(
+  err: unknown,
+  fallback = "Could not reach StarPago",
+): string {
+  if (err instanceof StarpagoRequestError) {
+    const api = err.apiMsg?.trim();
+    if (api) return api;
+    if (err.httpStatus === 403) {
+      return "Payment gateway blocked this server (HTTP 403). Ask StarPago to allowlist your server IP or use the StarPago relay.";
+    }
+    if (err.httpStatus != null && err.httpStatus >= 400) {
+      return `Payment gateway HTTP ${err.httpStatus}.`;
+    }
+    return err.message.trim() || fallback;
+  }
+  if (err instanceof Error && err.message.trim()) {
+    return err.message;
+  }
+  return fallback;
+}
+
 async function parseStarpagoResponse<T>(path: string, res: Response): Promise<T> {
+  const cfRay = res.headers.get("cf-ray");
   const text = await res.text();
   let json: StarpagoApiEnvelope<T>;
   try {
@@ -301,6 +342,7 @@ async function parseStarpagoResponse<T>(path: string, res: Response): Promise<T>
   } catch {
     throw new StarpagoRequestError("Payment gateway unreachable", {
       httpStatus: res.status,
+      cfRay,
     });
   }
   if (json.code !== 0 || !json.data) {
@@ -308,6 +350,7 @@ async function parseStarpagoResponse<T>(path: string, res: Response): Promise<T>
       httpStatus: res.status,
       apiCode: json.code,
       apiMsg: json.msg ?? json.error,
+      cfRay,
     });
   }
   return json.data;
@@ -440,4 +483,8 @@ export function isStarpagoCallbackIpAllowed(ip: string | null): boolean {
   const allow = starpagoCallbackIps();
   if (allow.length === 0) return true;
   return allow.includes(ip);
+}
+
+export async function getMerchantBalance(): Promise<StarpagoBalanceData> {
+  return starpagoGet<StarpagoBalanceData>("/api/v2/merchant/balance", {});
 }

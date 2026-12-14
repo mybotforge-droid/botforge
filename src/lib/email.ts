@@ -11,14 +11,14 @@ function fromAddress(): string {
   return process.env.RESEND_FROM?.trim() || "BOTFORGE <onboarding@resend.dev>";
 }
 
-/** Withdrawal ops alerts + member password reset (see send-member.ts). */
-function withdrawalNotifyTo(): string {
+/** Withdrawal + top-up ops alerts (same inbox; member password reset uses send-member.ts). */
+function opsNotifyTo(): string {
   return (
     process.env.WITHDRAWAL_NOTIFY_EMAIL?.trim() || "mybotforge@gmail.com"
   );
 }
 
-async function sendWithdrawalNotifyEmail(opts: {
+async function sendOpsNotifyEmail(opts: {
   subject: string;
   html: string;
 }): Promise<void> {
@@ -30,7 +30,7 @@ async function sendWithdrawalNotifyEmail(opts: {
   try {
     const { error } = await resend.emails.send({
       from: fromAddress(),
-      to: withdrawalNotifyTo(),
+      to: opsNotifyTo(),
       subject: opts.subject,
       html: opts.html,
     });
@@ -65,7 +65,7 @@ export async function emailWithdrawalAdminNotify(
   const destLabel = withdrawMethodLabel(input.destinationType);
   const member = input.memberEmail?.trim() || "(no email on account)";
 
-  await sendWithdrawalNotifyEmail({
+  await sendOpsNotifyEmail({
     subject: `BOTFORGE — withdrawal request ₱${input.net.toFixed(2)} net`,
     html: `
       <p>A member submitted a withdrawal request.</p>
@@ -82,7 +82,56 @@ export async function emailWithdrawalAdminNotify(
   });
 }
 
-/** @deprecated Resend is not used for deposit notices. */
+export type DepositAdminNotifyInput = {
+  depositId: string;
+  memberEmail: string | null;
+  amount: number;
+  feePhp: number | null;
+  netPhp: number | null;
+  payMethodLabel: string;
+  payerName: string | null;
+  payerMobile: string | null;
+  targetBucket: string;
+  merOrderNo: string | null;
+};
+
+/** Notify ops when a member top-up is paid and credited to their wallet. */
+export async function emailDepositAdminNotify(
+  input: DepositAdminNotifyInput,
+): Promise<void> {
+  const member = input.memberEmail?.trim() || "(no email on account)";
+  const fee =
+    input.feePhp != null && Number.isFinite(input.feePhp)
+      ? `₱${input.feePhp.toFixed(2)}`
+      : "—";
+  const net =
+    input.netPhp != null && Number.isFinite(input.netPhp)
+      ? `₱${input.netPhp.toFixed(2)}`
+      : "—";
+  const payer =
+    [input.payerName?.trim(), input.payerMobile?.trim()]
+      .filter(Boolean)
+      .join(" · ") || "—";
+
+  await sendOpsNotifyEmail({
+    subject: `BOTFORGE — top-up paid ₱${input.amount.toFixed(2)}`,
+    html: `
+      <p>A member top-up was paid and credited to their wallet.</p>
+      <ul>
+        <li><strong>Deposit ID:</strong> ${input.depositId}</li>
+        <li><strong>Member email:</strong> ${member}</li>
+        <li><strong>Amount credited:</strong> ₱${input.amount.toFixed(2)} (${input.targetBucket} wallet)</li>
+        <li><strong>Provider fee:</strong> ${fee}</li>
+        <li><strong>Net to platform:</strong> ${net}</li>
+        <li><strong>Payment method:</strong> ${input.payMethodLabel}</li>
+        <li><strong>Payer:</strong> ${payer}</li>
+        <li><strong>Merchant order:</strong> ${input.merOrderNo?.trim() || "—"}</li>
+      </ul>
+    `,
+  });
+}
+
+/** @deprecated Use emailDepositAdminNotify for ops; members are not emailed on deposit. */
 export async function emailDepositPaid(_to: string, _amount: number) {}
 
 /** @deprecated Resend is not used for plan notices. */

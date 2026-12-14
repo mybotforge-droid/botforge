@@ -3,6 +3,7 @@ import { ArrowDownToLine, CheckCircle2, Clock, XCircle } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, EmptyState, MemberCell, PageHeader, Pagination, Skeleton, StatCard, StatusBadge, TableSkeleton, Tabs, table } from "@/components/hq/ui";
 import { SearchBox } from "@/components/hq/controls";
+import { StarpagoMerchantBalance } from "@/components/hq/StarpagoMerchantBalance";
 import { dateTime, manilaDay, php, safeSearch } from "@/lib/hq/format";
 import { getHqTimeContext } from "@/lib/hq/now";
 
@@ -154,6 +155,7 @@ export default function HqDepositsPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title="Deposits" description="GCash / Maya top-ups through StarPago." />
+      <StarpagoMerchantBalance />
       <Suspense
         fallback={
           <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">

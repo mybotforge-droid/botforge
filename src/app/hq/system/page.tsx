@@ -18,7 +18,7 @@ const INTEGRATIONS: Integration[] = [
   { name: "Supabase", purpose: "Database, auth and storage", icon: Database, vars: ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] },
   { name: "StarPago", purpose: "GCash / Maya deposits and withdrawals", icon: Wallet, vars: ["STARPAGO_APP_ID", "STARPAGO_APP_SECRET", "STARPAGO_API_URL"] },
   { name: "PayMongo", purpose: "Legacy payouts (unused)", icon: Send, vars: ["PAYMONGO_PAYOUT_SECRET_KEY", "PAYMONGO_WALLET_ACCOUNT_NUMBER", "PAYMONGO_WALLET_ACCOUNT_NAME", "PAYMONGO_PAYOUT_WEBHOOK_SECRET"] },
-  { name: "Resend", purpose: "Withdrawal request alerts", icon: Mail, vars: ["RESEND_API_KEY", "RESEND_FROM", "WITHDRAWAL_NOTIFY_EMAIL"] },
+  { name: "Resend", purpose: "Withdrawal + top-up paid alerts", icon: Mail, vars: ["RESEND_API_KEY", "RESEND_FROM", "WITHDRAWAL_NOTIFY_EMAIL"] },
   { name: "DramaSDK", purpose: "Drama catalog and streams", icon: Clapperboard, vars: ["DRAMASDK_SECURE_TOKEN", "DRAMASDK_PACKAGE_ID"] },
 ];
 

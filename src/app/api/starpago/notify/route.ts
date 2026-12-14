@@ -8,7 +8,6 @@ import {
   starpagoVerify,
 } from "@/lib/starpago";
 import { creditStarpagoDeposit } from "@/lib/starpago-deposit";
-import { emailDepositPaid } from "@/lib/email";
 import { applyStarpagoPayoutToWithdrawal } from "@/lib/hq-withdrawals";
 import {
   mapStarpagoPayoutStatus,
@@ -74,14 +73,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Deposit not found" }, { status: 404 });
   }
 
-  const credited = await creditStarpagoDeposit(deposit.id);
-  if (credited) {
-    const { data: user } = await admin.auth.admin.getUserById(deposit.user_id);
-    const email = user.user?.email ?? deposit.payer_email;
-    if (email) {
-      await emailDepositPaid(email, Number(deposit.amount));
-    }
-  }
+  await creditStarpagoDeposit(deposit.id);
 
   return NextResponse.json({ ok: true });
 }

@@ -20,6 +20,7 @@ import {
   MessageCircle,
   X,
   Activity,
+  MapPin,
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -129,6 +130,12 @@ export function HqShell({
       items: [
         { href: "/hq/system", label: "System status", icon: Activity },
         { href: "/hq/team", label: "Admin team", icon: ShieldCheck, superOnly: true },
+        {
+          href: "/hq/reports/locations",
+          label: "Member locations",
+          icon: MapPin,
+          superOnly: true,
+        },
         { href: "/hq/audit", label: "Audit log", icon: ScrollText, superOnly: true },
       ],
     },

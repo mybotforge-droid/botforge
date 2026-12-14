@@ -18,7 +18,10 @@ import {
   StarpagoRequestError,
   type StarpagoMemberMethod,
   validateGcashPayerName,
+  STARPAGO_PAY_METHOD_GCASH,
+  STARPAGO_PAY_METHOD_MAYA,
 } from "@/lib/starpago";
+import { emailDepositAdminNotify } from "@/lib/email";
 
 const DEPOSIT_EXPIRY_MINUTES = 30;
 
@@ -168,11 +171,42 @@ type DepositRow = {
   amount: number;
   target_bucket: string;
   pay_method: string | null;
+  fee_php: number | null;
   net_php: number | null;
   status: string;
   credited_at: string | null;
   mer_order_no: string;
+  payer_email: string | null;
+  payer_name: string | null;
+  payer_mobile: string | null;
 };
+
+function depositPayMethodLabel(payMethod: string | null): string {
+  if (payMethod === STARPAGO_PAY_METHOD_MAYA) return "Maya";
+  if (payMethod === STARPAGO_PAY_METHOD_GCASH) return "GCash";
+  return payMethod?.trim() || "E-wallet";
+}
+
+async function notifyDepositAdmin(
+  admin: ReturnType<typeof createAdminClient>,
+  row: DepositRow,
+): Promise<void> {
+  const { data: authUser } = await admin.auth.admin.getUserById(row.user_id);
+  const memberEmail =
+    authUser.user?.email?.trim() || row.payer_email?.trim() || null;
+  await emailDepositAdminNotify({
+    depositId: row.id,
+    memberEmail,
+    amount: Number(row.amount),
+    feePhp: row.fee_php != null ? Number(row.fee_php) : null,
+    netPhp: row.net_php != null ? Number(row.net_php) : null,
+    payMethodLabel: depositPayMethodLabel(row.pay_method),
+    payerName: row.payer_name,
+    payerMobile: row.payer_mobile,
+    targetBucket: row.target_bucket,
+    merOrderNo: row.mer_order_no,
+  });
+}
 
 async function depositLedgerExists(
   admin: ReturnType<typeof createAdminClient>,
@@ -204,6 +238,15 @@ async function applyDepositWalletCredit(
       p_reference_id: row.id,
       p_meta: { pay_method: row.pay_method, net: row.net_php },
     });
+    try {
+      await notifyDepositAdmin(admin, row);
+    } catch (e) {
+      console.warn(
+        "[starpago] deposit ops email failed",
+        row.id,
+        e instanceof Error ? e.message : e,
+      );
+    }
     return true;
   } catch (e) {
     console.error("[starpago] credit failed", e);
