@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type TouchList as ReactTouchList,
+} from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, X } from "lucide-react";
@@ -9,7 +15,7 @@ import { cn } from "@/lib/utils";
 const MIN_SCALE = 1;
 const MAX_SCALE = 6;
 
-function touchDistance(touches: TouchList): number {
+function touchDistance(touches: ReactTouchList): number {
   if (touches.length < 2) return 0;
   const dx = touches[0]!.clientX - touches[1]!.clientX;
   const dy = touches[0]!.clientY - touches[1]!.clientY;

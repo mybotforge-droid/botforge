@@ -160,18 +160,7 @@ export async function createMemberStarpagoDeposit(
 
 export async function creditStarpagoDeposit(depositId: string): Promise<boolean> {
   const admin = createAdminClient();
-  const { data: row } = await admin
-    .from("starpago_deposits")
-    .select("*")
-    .eq("id", depositId)
-    .maybeSingle();
-
-  if (!row || row.status !== "pending" || row.credited_at) return false;
-
-  const creditAmount = Number(row.amount);
-  const bucket = row.target_bucket as WalletBucket;
-
-  const { error: updErr } = await admin
+  const { data: row, error: updErr } = await admin
     .from("starpago_deposits")
     .update({
       status: "paid",
@@ -179,9 +168,15 @@ export async function creditStarpagoDeposit(depositId: string): Promise<boolean>
       credited_at: new Date().toISOString(),
     })
     .eq("id", depositId)
-    .eq("status", "pending");
+    .eq("status", "pending")
+    .is("credited_at", null)
+    .select("user_id, amount, target_bucket, pay_method, net_php")
+    .maybeSingle();
 
-  if (updErr) return false;
+  if (updErr || !row) return false;
+
+  const creditAmount = Number(row.amount);
+  const bucket = row.target_bucket as WalletBucket;
 
   try {
     await admin.rpc("wallet_apply", {

@@ -25,6 +25,7 @@ import {
   dispatchWithdrawalPayout,
   markWithdrawalFailedAndRefund,
 } from "@/lib/hq-withdrawals";
+import { clientErrorMessage } from "@/lib/security/api-error";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -138,7 +139,16 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("[withdraw] insert failed", error.message);
+    return NextResponse.json(
+      {
+        error: clientErrorMessage(
+          error.message,
+          "Could not submit withdrawal. Please try again.",
+        ),
+      },
+      { status: 500 },
+    );
   }
 
   try {

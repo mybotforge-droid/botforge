@@ -5,6 +5,7 @@ import {
   isLikelyMissingPasswordHashError,
 } from "@/lib/auth/legacy-password-backfill";
 import { isTurnstileConfigured, verifyTurnstileToken } from "@/lib/turnstile";
+import { clientErrorMessage } from "@/lib/security/api-error";
 import { clampText, normalizeEmailInput } from "@/lib/security/input";
 
 export async function POST(request: Request) {
@@ -73,7 +74,17 @@ export async function POST(request: Request) {
 
   if (error) {
     const status = isLikelyMissingPasswordHashError(error.message) ? 503 : 401;
-    return NextResponse.json({ error: error.message }, { status });
+    const fallback =
+      status === 401
+        ? "Invalid email or password."
+        : "Sign-in is temporarily unavailable. Please try again later.";
+    console.error("[auth/login]", error.message);
+    return NextResponse.json(
+      {
+        error: clientErrorMessage(error.message, fallback),
+      },
+      { status },
+    );
   }
 
   return NextResponse.json({ ok: true });

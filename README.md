@@ -38,3 +38,7 @@ curl -X POST "https://mybotforge.com/api/cron/bot-accrue?accrual_date=YYYY-MM-DD
 ```
 
 Runs are logged in `bot_accrual_cron_runs`.
+
+## Security
+
+Pre-launch checklist and production env reminders: [`docs/security-prelaunch.md`](docs/security-prelaunch.md). API rate limits in middleware are **per server instance** (Vercel); use a shared store (e.g. Upstash) if you need global limits.

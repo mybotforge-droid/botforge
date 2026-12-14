@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
-import { parseTransferCallback } from "@/lib/paymongo-payout";
-import { applyPaymongoTransferToWithdrawal } from "@/lib/hq-withdrawals";
 
-export async function POST(request: Request) {
-  const raw = await request.text();
-  const { transferId, status } = parseTransferCallback(raw);
-  if (!transferId || !status) {
-    return NextResponse.json({ ok: true, ignored: true });
-  }
-  await applyPaymongoTransferToWithdrawal(transferId, status);
-  return NextResponse.json({ ok: true });
+/** Legacy PayMongo payouts are disabled; StarPago handles cash-out. */
+export async function POST() {
+  return NextResponse.json(
+    { ok: false, deprecated: true, message: "PayMongo payout callbacks are no longer processed." },
+    { status: 410 },
+  );
 }

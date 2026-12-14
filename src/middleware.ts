@@ -14,6 +14,8 @@ const RATE_LIMITED_POST: { path: string; max: number; windowMs: number }[] = [
   { path: "/api/wallet/transfer", max: 30, windowMs: 60_000 },
   { path: "/api/hq/members", max: 30, windowMs: 60_000 },
   { path: "/api/starpago/deposits", max: 20, windowMs: 60_000 },
+  { path: "/api/wallet/topup", max: 20, windowMs: 60_000 },
+  { path: "/api/starpago/notify", max: 120, windowMs: 60_000 },
   { path: "/api/economy/drama-episode", max: 120, windowMs: 60_000 },
   { path: "/api/economy/checkin", max: 10, windowMs: 60_000 },
 ];

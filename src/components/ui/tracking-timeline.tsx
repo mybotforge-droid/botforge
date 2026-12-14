@@ -87,13 +87,11 @@ export function TrackingTimeline({ items, className }: TrackingTimelineProps) {
                 "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 shadow-sm",
                 item.iconNodeClass
                   ? cn("border-[var(--color-card)]", item.iconNodeClass)
-                  : {
-                      "border-[var(--color-card)] bg-gradient-to-br from-indigo-500 to-violet-600":
-                        item.status === "completed",
-                      "border-indigo-300 bg-indigo-50": item.status === "in-progress",
-                      "border-[var(--color-card)] bg-[var(--color-muted)]":
-                        item.status === "pending",
-                    },
+                  : item.status === "completed"
+                    ? "border-[var(--color-card)] bg-gradient-to-br from-indigo-500 to-violet-600"
+                    : item.status === "in-progress"
+                      ? "border-indigo-300 bg-indigo-50"
+                      : "border-[var(--color-card)] bg-[var(--color-muted)]",
               )}
             >
               {item.status === "in-progress" ? (
@@ -112,10 +110,12 @@ export function TrackingTimeline({ items, className }: TrackingTimelineProps) {
           <div className="min-w-0 flex flex-1 items-start justify-between gap-3 pt-0.5">
             <div className="min-w-0 flex-1">
               <h3
-                className={cn("text-sm font-semibold", {
-                  "text-[var(--color-foreground)]": item.status !== "pending",
-                  "text-[var(--color-muted-foreground)]": item.status === "pending",
-                })}
+                className={cn(
+                  "text-sm font-semibold",
+                  item.status === "pending"
+                    ? "text-[var(--color-muted-foreground)]"
+                    : "text-[var(--color-foreground)]",
+                )}
               >
                 {item.title}
               </h3>
@@ -123,9 +123,10 @@ export function TrackingTimeline({ items, className }: TrackingTimelineProps) {
                 <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">{item.subtitle}</p>
               ) : null}
               <time
-                className={cn("mt-1 block text-xs text-[var(--color-muted-foreground)]", {
-                  "font-medium text-indigo-600": item.status === "in-progress",
-                })}
+                className={cn(
+                  "mt-1 block text-xs text-[var(--color-muted-foreground)]",
+                  item.status === "in-progress" && "font-medium text-indigo-600",
+                )}
               >
                 {item.date}
               </time>
