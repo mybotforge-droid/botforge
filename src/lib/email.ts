@@ -14,7 +14,7 @@ function fromAddress(): string {
 /** Withdrawal ops alerts + member password reset (see send-member.ts). */
 function withdrawalNotifyTo(): string {
   return (
-    process.env.WITHDRAWAL_NOTIFY_EMAIL?.trim() || "paytv480@gmail.com"
+    process.env.WITHDRAWAL_NOTIFY_EMAIL?.trim() || "mybotforge@gmail.com"
   );
 }
 

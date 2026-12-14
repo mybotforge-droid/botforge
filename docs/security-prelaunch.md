@@ -41,7 +41,7 @@ Last reviewed: 2026-03-15. Wallet **cash-in / cash-out business rules** are unch
 3. `STARPAGO_CALLBACK_IPS` matches StarPago notify egress
 4. `SUPABASE_SERVICE_ROLE_KEY` server-only (Vercel env, not exposed to browser)
 5. Enable Turnstile keys for login abuse resistance
-6. `WITHDRAWAL_NOTIFY_EMAIL` for ops alerts
+6. `WITHDRAWAL_NOTIFY_EMAIL=mybotforge@gmail.com` for withdrawal ops alerts (Resend)
 
 ## Rate limits (POST, per IP per instance)
 

@@ -40,6 +40,7 @@ type WithdrawalMeta = {
   destination_type: string;
   destination_number: string;
   net_amount: number;
+  failure_reason: string | null;
 };
 
 function referralLevelLabel(meta: Record<string, unknown> | null): string | null {
@@ -73,11 +74,21 @@ function rowToTimelineItem(
       : undefined;
 
   let subtitle: string | undefined;
-  if (wd) {
+  if (row.entry_type === "withdrawal_refund" && row.reference_id) {
+    const linked = withdrawalById.get(row.reference_id);
+    const reason = linked?.failure_reason?.trim();
+    subtitle = reason
+      ? `Returned to balance · ${reason}`
+      : "Returned to balance after payout could not be sent";
+  } else if (wd && row.entry_type === "withdrawal_request") {
     const labels = memberWithdrawalStatusLabel(memberWithdrawalDisplayStatus(wd));
     const dest = withdrawMethodLabel(wd.destination_type);
     subtitle = `${labels.title} · ${dest} ${wd.destination_number}`;
     if (labels.subtitle) subtitle += ` · ${labels.subtitle}`;
+    const reason = wd.failure_reason?.trim();
+    if (reason && memberWithdrawalDisplayStatus(wd) !== "pending") {
+      subtitle += ` · ${reason}`;
+    }
   } else if (row.entry_type === "referral_upgrade") {
     const level = referralLevelLabel(row.metadata);
     if (level) subtitle = `Level ${level}`;
@@ -194,16 +205,25 @@ export function WithdrawalHistoryView() {
       metadata: r.metadata as Record<string, unknown> | null,
     }));
 
-    const wdIds = mapped
-      .filter((r) => r.entry_type === "withdrawal_request" && r.reference_id)
-      .map((r) => r.reference_id as string);
+    const wdIds = [
+      ...new Set(
+        mapped
+          .filter(
+            (r) =>
+              (r.entry_type === "withdrawal_request" ||
+                r.entry_type === "withdrawal_refund") &&
+              r.reference_id,
+          )
+          .map((r) => r.reference_id as string),
+      ),
+    ];
 
     let wdMap = new Map<string, WithdrawalMeta>();
     if (wdIds.length > 0) {
       const { data: wdRows } = await supabase
         .from("withdrawals")
         .select(
-          "id, status, refund_status, destination_type, destination_number, net_amount",
+          "id, status, refund_status, destination_type, destination_number, net_amount, failure_reason",
         )
         .in("id", wdIds);
       wdMap = new Map(
@@ -215,6 +235,7 @@ export function WithdrawalHistoryView() {
             destination_type: w.destination_type,
             destination_number: w.destination_number,
             net_amount: Number(w.net_amount),
+            failure_reason: w.failure_reason ?? null,
           },
         ]),
       );
