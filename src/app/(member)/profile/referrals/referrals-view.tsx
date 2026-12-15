@@ -11,6 +11,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { InviteLinkShare } from "@/components/member/InviteLinkShare";
 import { SubPageHeader } from "@/components/member/SubPageHeader";
 import { GlassPanel } from "@/components/member/GlassPanel";
 import { StatTile } from "@/components/member/StatTile";
@@ -101,9 +102,15 @@ export function ReferralsView() {
                 </span>
                 . Deposit top-ups alone do not pay commission.
               </p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3">
                 <CopyButton label="Copy code" text={data.referralCode} />
-                <CopyButton label="Copy link" text={data.inviteUrl} />
+              </div>
+              <div className="mt-4">
+                <InviteLinkShare
+                  inviteUrl={data.inviteUrl}
+                  referralCode={data.referralCode}
+                  variant="dark"
+                />
               </div>
             </GlassPanel>
 

@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronRight, Users } from "lucide-react";
+import { Bot, ChevronRight, Layers, Users } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { Card, EmptyState, MemberCell, PageHeader, Pagination, TableSkeleton, table } from "@/components/hq/ui";
+import { Card, EmptyState, MemberCell, PageHeader, Pagination, Skeleton, StatCard, TableSkeleton, table } from "@/components/hq/ui";
+import { loadPlatformBotStats } from "@/lib/hq/bot-platform-stats";
 import { SearchBox } from "@/components/hq/controls";
 import { dateTime, php, safeSearch } from "@/lib/hq/format";
 import { stripMemberCodePrefix } from "@/lib/member-id";
@@ -29,6 +30,22 @@ function hrefWith(params: Params, page: number) {
   if (page > 1) sp.set("page", String(page));
   const qs = sp.toString();
   return `/hq/members${qs ? `?${qs}` : ""}`;
+}
+
+async function BotSummary() {
+  const stats = await loadPlatformBotStats();
+  return (
+    <div className="mb-5 grid grid-cols-2 gap-3">
+      <StatCard
+        label="Total bots"
+        value={stats.totalBots.toLocaleString()}
+        hint={`${stats.activeBots.toLocaleString()} active`}
+        icon={Bot}
+        tone="violet"
+      />
+      <StatCard label="Total bot investment" value={php(stats.totalInvestment)} icon={Layers} tone="sky" />
+    </div>
+  );
 }
 
 function locationLabel(city: string | null, province: string | null): string {
@@ -130,6 +147,17 @@ export default function MembersPage({ searchParams }: { searchParams: Promise<Pa
   return (
     <>
       <PageHeader title="Members" description="Search accounts, check balances and open a member's full history." />
+      <Suspense
+        fallback={
+          <div className="mb-5 grid grid-cols-2 gap-3">
+            {Array.from({ length: 2 }, (_, i) => (
+              <Skeleton key={i} className="h-28" />
+            ))}
+          </div>
+        }
+      >
+        <BotSummary />
+      </Suspense>
       <div className="mb-4 flex flex-wrap gap-2">
         <Suspense fallback={null}>
           <SearchBox placeholder="Search name, member ID or referral code" />

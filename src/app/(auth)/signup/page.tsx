@@ -1,219 +1,24 @@
-"use client";
-
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Key, MapPin, User } from "lucide-react";
-import { AuthField } from "@/components/auth/AuthField";
-import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SignupForgeShell } from "@/components/auth/SignupForgeShell";
+import { buildSignupInviteMetadata } from "@/lib/referral-share-metadata";
 import {
-  SignupForgeShell,
-  SignupFormSection,
-} from "@/components/auth/SignupForgeShell";
-import { SignupLocationCombobox } from "@/components/auth/SignupLocationCombobox";
-import type { PhLocation } from "@/lib/ph-locations";
-import {
-  SIGNUP_REF_LOCK_STORAGE_KEY,
   normalizeReferralCodeInput,
-  referralCodeFromSearchParams,
-  signupReferralErrorMessage,
+  referralCodeExists,
 } from "@/lib/referral-signup";
-import { markPostLoginPricingPromo } from "@/lib/post-login-promo";
+import { SignupForm } from "./signup-form";
 
-function SignupForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const fromUrl = referralCodeFromSearchParams(searchParams);
-  const referralLocked = Boolean(fromUrl);
+type PageProps = {
+  searchParams: Promise<{ ref?: string; referral?: string }>;
+};
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [referralCode, setReferralCode] = useState("");
-  const [location, setLocation] = useState<PhLocation | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const referralValue = referralLocked ? fromUrl : referralCode;
-
-  useEffect(() => {
-    if (!fromUrl) return;
-    try {
-      sessionStorage.setItem(SIGNUP_REF_LOCK_STORAGE_KEY, fromUrl);
-    } catch {
-      /* private mode */
-    }
-  }, [fromUrl]);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-
-    const code = referralLocked
-      ? fromUrl
-      : normalizeReferralCodeInput(referralCode);
-
-    if (
-      referralLocked &&
-      referralCode &&
-      normalizeReferralCodeInput(referralCode) !== fromUrl
-    ) {
-      setError("Referral code cannot be changed from your invite link.");
-      return;
-    }
-
-    if (!code) {
-      setError("Enter your inviter's referral code to sign up.");
-      return;
-    }
-
-    if (!location) {
-      setError("Please select a city or municipality from the list.");
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    const res = await fetch("/api/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email,
-        password,
-        displayName: displayName.trim() || undefined,
-        referralCode: code,
-        city_municipality: location.city,
-        province: location.province,
-      }),
-    });
-    const body = (await res.json().catch(() => ({}))) as { error?: string };
-    setLoading(false);
-    if (!res.ok) {
-      setError(
-        body.error
-          ? signupReferralErrorMessage(body.error)
-          : "Could not create your account. Please try again.",
-      );
-      return;
-    }
-    try {
-      sessionStorage.removeItem(SIGNUP_REF_LOCK_STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
-    markPostLoginPricingPromo();
-    router.push("/home");
-    router.refresh();
-  }
-
-  return (
-    <SignupForgeShell
-      footer={
-        <p>
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-indigo-600 transition hover:text-indigo-800"
-          >
-            Sign in
-          </Link>
-        </p>
-      }
-    >
-      <form onSubmit={onSubmit} className="flex flex-col">
-        <SignupFormSection icon={Key} title="Invite">
-          <AuthField
-            id="referral"
-            label="Referral code"
-            placeholder="Referral code"
-            value={referralValue}
-            onChange={(v) => setReferralCode(v.toUpperCase())}
-            required
-            readOnly={referralLocked}
-            disabled={referralLocked}
-            icon={Key}
-            variant="underline"
-            tone="light"
-            delay={0.08}
-            hint={
-              referralLocked
-                ? "Locked from your invite link."
-                : "You need a valid code from an existing member."
-            }
-          />
-        </SignupFormSection>
-
-        <SignupFormSection icon={User} title="You">
-          <AuthField
-            id="displayName"
-            label="Display name"
-            placeholder="Display name"
-            value={displayName}
-            onChange={setDisplayName}
-            autoComplete="name"
-            icon={User}
-            variant="underline"
-            tone="light"
-            delay={0.12}
-          />
-          <AuthField
-            id="email"
-            label="Email"
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={setEmail}
-            required
-            autoComplete="email"
-            variant="underline"
-            tone="light"
-            delay={0.16}
-          />
-          <AuthField
-            id="password"
-            label="Password"
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={setPassword}
-            required
-            minLength={6}
-            autoComplete="new-password"
-            variant="underline"
-            tone="light"
-            delay={0.2}
-          />
-        </SignupFormSection>
-
-        <SignupFormSection icon={MapPin} title="Base">
-          <SignupLocationCombobox
-            value={location}
-            onChange={setLocation}
-            required
-            delay={0.24}
-          />
-        </SignupFormSection>
-
-        {error && (
-          <motion.p
-            role="alert"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-center text-xs text-rose-700"
-          >
-            {error}
-          </motion.p>
-        )}
-
-        <div className="mt-8 flex justify-center">
-          <AuthSubmitButton loading={loading} variant="pill" tone="light">
-            Sign up
-          </AuthSubmitButton>
-        </div>
-      </form>
-    </SignupForgeShell>
-  );
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  const sp = await searchParams;
+  const raw = sp.ref ?? sp.referral ?? "";
+  const code = normalizeReferralCodeInput(raw);
+  if (!code) return buildSignupInviteMetadata({ referralCode: null });
+  const valid = await referralCodeExists(code);
+  return buildSignupInviteMetadata({ referralCode: valid ? code : null });
 }
 
 export default function SignupPage() {

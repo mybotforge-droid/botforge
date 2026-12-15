@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Poppins } from "next/font/google";
 import { PwaRegister } from "@/components/PwaRegister";
-import { PWA } from "@/lib/branding";
+import { BRAND, PWA } from "@/lib/branding";
+import { buildSignupInviteMetadata } from "@/lib/referral-share-metadata";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -15,11 +16,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const defaultShare = buildSignupInviteMetadata({ referralCode: null });
+
 export const metadata: Metadata = {
-  title: "Bot Forge",
-  description: "Activate bots, grow your bot agents, and earn with BOTFORGE.",
+  title: {
+    default: BRAND.name,
+    template: `%s · ${BRAND.name}`,
+  },
+  description: defaultShare.description ?? BRAND.tagline,
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://mybotforge.com"),
-  applicationName: "BOTFORGE",
+  applicationName: BRAND.name,
+  openGraph: defaultShare.openGraph,
+  twitter: defaultShare.twitter,
   appleWebApp: {
     capable: true,
     title: "BOTFORGE",

@@ -9,6 +9,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { StarpagoMerchantBalance } from "@/components/hq/StarpagoMerchantBalance";
 import {
   BarChart,
   Card,
@@ -274,6 +275,7 @@ export default function HqDashboard({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <PageHeader title="Dashboard" description="Today's queue, money movement and growth at a glance." />
+      <StarpagoMerchantBalance />
       <Suspense fallback={null}>
         <Greeting searchParams={searchParams} />
       </Suspense>

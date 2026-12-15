@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Copy, Link2, Users } from "lucide-react";
+import { Users } from "lucide-react";
+import { InviteLinkShare } from "@/components/member/InviteLinkShare";
 import { motion } from "framer-motion";
 import { MintHeader } from "@/components/mint/MintHeader";
 import { BotforgePageLoader } from "@/components/member/BotforgePageLoader";
@@ -51,7 +52,6 @@ export function TeamView() {
   const [userId, setUserId] = useState<string | null>(null);
   const [data, setData] = useState<MemberReferralsPayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [teamTab, setTeamTab] = useState<TeamTab>("L1");
 
   const load = useCallback(async (opts?: { silent?: boolean }) => {
@@ -102,12 +102,6 @@ export function TeamView() {
       L3: data.teamCounts.l3,
     };
   }, [data]);
-
-  async function copyInviteLink(url: string) {
-    await navigator.clipboard.writeText(url);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  }
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col pb-2">
@@ -250,6 +244,22 @@ export function TeamView() {
 
             <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-sm">
               <h2 className="text-sm font-bold text-[var(--color-foreground)]">
+                Invite friends
+              </h2>
+              <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
+                Share your link or QR — new members sign up with your code locked in.
+              </p>
+              <div className="mt-4">
+                <InviteLinkShare
+                  inviteUrl={data.inviteUrl}
+                  referralCode={data.referralCode}
+                  variant="light"
+                />
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-sm">
+              <h2 className="text-sm font-bold text-[var(--color-foreground)]">
                 Team members
               </h2>
               <div
@@ -304,32 +314,6 @@ export function TeamView() {
                   Showing latest {teamLists[teamTab].length} of {teamCounts[teamTab]}
                 </p>
               ) : null}
-            </section>
-
-            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => void copyInviteLink(data.inviteUrl)}
-                  className="flex w-full items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)]/40 px-3 py-2.5 text-left"
-                >
-                  <Link2 className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span className="min-w-0 flex-1 break-all text-xs font-medium text-[var(--color-foreground)]">
-                    {data.inviteUrl}
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-violet-600">
-                    {copiedLink ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        Copy
-                      </>
-                    )}
-                  </span>
-                </button>
             </section>
 
             <p className="rounded-xl border border-dashed border-[var(--color-border)] bg-[var(--color-muted)]/40 px-4 py-3 text-center text-[11px] leading-relaxed text-[var(--color-muted-foreground)]">
