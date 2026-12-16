@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  isPastAccrualTime,
+  getManilaClock,
   isVercelCronRequest,
   manilaDateString,
+  resolveAccrualDateForRun,
 } from "@/lib/bot-accrual";
 
 export const maxDuration = 300;
@@ -65,7 +66,9 @@ async function logCronRun(
 export async function POST(request: Request) {
   const overrideDate = parseAccrualDateParam(request);
   const vercelCron = isVercelCronRequest(request);
-  const today = overrideDate ?? manilaDateString();
+  const now = new Date();
+  const clock = getManilaClock(now);
+  const logDateDefault = manilaDateString(now);
 
   let admin: SupabaseClient;
   try {
@@ -79,38 +82,63 @@ export async function POST(request: Request) {
   }
 
   if (!isAuthorized(request)) {
-    await logCronRun(admin, today, "error", 0, {
+    await logCronRun(admin, logDateDefault, "error", 0, {
       reason: "unauthorized",
       http_status: 401,
     });
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!overrideDate && !isPastAccrualTime()) {
-    await logCronRun(admin, today, "skipped_before_time", 0, {
-      reason: "before 11:59 PM Asia/Manila",
+  const resolved = resolveAccrualDateForRun({
+    now,
+    vercelCron,
+    override: overrideDate,
+  });
+
+  if (resolved.action === "skip") {
+    await logCronRun(admin, resolved.logDate, "skipped_before_time", 0, {
+      reason: resolved.reason,
+      vercel_cron: vercelCron,
+      manila_clock: { hour: clock.hour, minute: clock.minute },
+      run_utc: now.toISOString(),
     });
     return NextResponse.json({
       ok: true,
       skipped: true,
-      reason: "before 11:59 PM Asia/Manila",
+      reason: resolved.reason,
     });
+  }
+
+  const accrualDate = resolved.accrualDate;
+
+  if (resolved.resolvedVia === "vercel_cron_prior_day") {
+    console.warn(
+      "[cron/bot-accrue] early-morning Vercel cron — accruing prior Manila day",
+      { accrualDate, manila_clock: clock },
+    );
   }
 
   console.info("[cron/bot-accrue]", {
     vercelCron,
-    accrualDate: today,
+    accrualDate,
+    resolvedVia: resolved.resolvedVia,
     host: request.headers.get("host"),
     override: overrideDate ?? null,
+    manila_clock: { hour: clock.hour, minute: clock.minute },
   });
 
   const { data: batchRaw, error: batchErr } = await admin.rpc(
     "accrue_all_user_bots",
-    { p_accrual_date: today },
+    { p_accrual_date: accrualDate },
   );
 
   if (batchErr) {
-    await logCronRun(admin, today, "error", 0, { message: batchErr.message });
+    await logCronRun(admin, accrualDate, "error", 0, {
+      message: batchErr.message,
+      vercel_cron: vercelCron,
+      resolved_via: resolved.resolvedVia,
+      run_utc: now.toISOString(),
+    });
     return NextResponse.json(
       { error: "Accrual failed", detail: batchErr.message },
       { status: 500 },
@@ -124,6 +152,11 @@ export async function POST(request: Request) {
   const detail: Record<string, unknown> = {
     skipped: batch.skipped,
     batch: true,
+    vercel_cron: vercelCron,
+    manila_clock: { hour: clock.hour, minute: clock.minute },
+    resolved_accrual_date: accrualDate,
+    resolved_via: resolved.resolvedVia,
+    run_utc: now.toISOString(),
   };
   if (errors.length > 0) {
     detail.errors = errors;
@@ -132,11 +165,11 @@ export async function POST(request: Request) {
     detail.accrual_date_override = overrideDate;
   }
 
-  await logCronRun(admin, today, "accrued", accrued, detail);
+  await logCronRun(admin, accrualDate, "accrued", accrued, detail);
 
   return NextResponse.json({
     ok: true,
-    date: today,
+    date: accrualDate,
     accrued,
     skipped: batch.skipped,
     errors: errors.length > 0 ? errors : undefined,

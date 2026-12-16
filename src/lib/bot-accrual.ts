@@ -8,6 +8,12 @@ export const WORK_TZ = "Asia/Manila";
 /** 11:59 PM Manila (member-facing copy uses 12-hour “11:59 PM”). */
 export const ACCRUAL_HOUR = 23;
 export const ACCRUAL_MINUTE = 59;
+/** Vercel cron often fires just after midnight Manila; credit prior calendar day until this hour. */
+export const VERCEL_CRON_EARLY_MORNING_HOUR_LIMIT = 4;
+
+export type ResolveAccrualResult =
+  | { action: "run"; accrualDate: string; resolvedVia: string }
+  | { action: "skip"; logDate: string; reason: string };
 
 export function getManilaClock(date = new Date()) {
   const dtf = new Intl.DateTimeFormat("en-GB", {
@@ -36,6 +42,49 @@ export function getManilaClock(date = new Date()) {
 
 export function manilaDateString(date = new Date()): string {
   return getManilaClock(date).dateStr;
+}
+
+/** Subtract calendar days in Asia/Manila (stable noon anchor). */
+export function manilaDateMinusDays(date: Date, days: number): string {
+  const dateStr = manilaDateString(date);
+  const anchor = new Date(`${dateStr}T12:00:00+08:00`);
+  anchor.setUTCDate(anchor.getUTCDate() - days);
+  return manilaDateString(anchor);
+}
+
+export function resolveAccrualDateForRun(opts: {
+  now?: Date;
+  vercelCron: boolean;
+  override: string | null;
+}): ResolveAccrualResult {
+  const now = opts.now ?? new Date();
+  if (opts.override) {
+    return {
+      action: "run",
+      accrualDate: opts.override,
+      resolvedVia: "override",
+    };
+  }
+  const clock = getManilaClock(now);
+  if (isPastAccrualTime(now)) {
+    return {
+      action: "run",
+      accrualDate: clock.dateStr,
+      resolvedVia: "past_accrual_time",
+    };
+  }
+  if (opts.vercelCron && clock.hour < VERCEL_CRON_EARLY_MORNING_HOUR_LIMIT) {
+    return {
+      action: "run",
+      accrualDate: manilaDateMinusDays(now, 1),
+      resolvedVia: "vercel_cron_prior_day",
+    };
+  }
+  return {
+    action: "skip",
+    logDate: clock.dateStr,
+    reason: "before 11:59 PM Asia/Manila",
+  };
 }
 
 export function isPastAccrualTime(date = new Date()): boolean {
