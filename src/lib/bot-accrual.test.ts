@@ -24,6 +24,7 @@ describe("bot daily accrual (11:59 PM Manila)", () => {
     const r = resolveAccrualDateForRun({
       now: early,
       vercelCron: true,
+      cronAuthorized: true,
       override: null,
     });
     assert.equal(r.action, "run");
@@ -38,6 +39,7 @@ describe("bot daily accrual (11:59 PM Manila)", () => {
     const r = resolveAccrualDateForRun({
       now: at1159,
       vercelCron: true,
+      cronAuthorized: true,
       override: null,
     });
     assert.equal(r.action, "run");
@@ -52,15 +54,32 @@ describe("bot daily accrual (11:59 PM Manila)", () => {
     const r = resolveAccrualDateForRun({
       now: midMorning,
       vercelCron: false,
+      cronAuthorized: false,
       override: null,
     });
     assert.equal(r.action, "skip");
+  });
+
+  it("authorized cron without x-vercel-cron at 00:18 credits previous day", () => {
+    const early = new Date("2026-12-16T16:18:00.000Z");
+    const r = resolveAccrualDateForRun({
+      now: early,
+      vercelCron: false,
+      cronAuthorized: true,
+      override: null,
+    });
+    assert.equal(r.action, "run");
+    if (r.action === "run") {
+      assert.equal(r.accrualDate, "2026-12-16");
+      assert.equal(r.resolvedVia, "cron_secret_prior_day");
+    }
   });
 
   it("honors accrual_date override", () => {
     const r = resolveAccrualDateForRun({
       now: new Date("2026-12-16T02:00:00.000Z"),
       vercelCron: false,
+      cronAuthorized: false,
       override: "2026-12-10",
     });
     assert.equal(r.action, "run");

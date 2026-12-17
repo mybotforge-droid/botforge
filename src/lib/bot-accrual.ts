@@ -55,6 +55,8 @@ export function manilaDateMinusDays(date: Date, days: number): string {
 export function resolveAccrualDateForRun(opts: {
   now?: Date;
   vercelCron: boolean;
+  /** Bearer CRON_SECRET — nightly job may omit x-vercel-cron but still authorize. */
+  cronAuthorized: boolean;
   override: string | null;
 }): ResolveAccrualResult {
   const now = opts.now ?? new Date();
@@ -73,11 +75,16 @@ export function resolveAccrualDateForRun(opts: {
       resolvedVia: "past_accrual_time",
     };
   }
-  if (opts.vercelCron && clock.hour < VERCEL_CRON_EARLY_MORNING_HOUR_LIMIT) {
+  const scheduledNightly =
+    (opts.vercelCron || opts.cronAuthorized) &&
+    clock.hour < VERCEL_CRON_EARLY_MORNING_HOUR_LIMIT;
+  if (scheduledNightly) {
     return {
       action: "run",
       accrualDate: manilaDateMinusDays(now, 1),
-      resolvedVia: "vercel_cron_prior_day",
+      resolvedVia: opts.vercelCron
+        ? "vercel_cron_prior_day"
+        : "cron_secret_prior_day",
     };
   }
   return {

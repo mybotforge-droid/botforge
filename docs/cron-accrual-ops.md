@@ -26,7 +26,7 @@
 |-----------|----------------|
 | `?accrual_date=YYYY-MM-DD` | Override (backfill) |
 | Manila time ≥ 11:59 PM | Today (Manila) |
-| `x-vercel-cron: 1` and Manila **00:00–03:59** | **Yesterday** (prior Manila day) |
+| `x-vercel-cron: 1` **or** valid `Bearer CRON_SECRET`, and Manila **00:00–03:59** | **Yesterday** (prior Manila day) |
 | Other manual calls before 11:59 PM | Skip (`skipped_before_time`) |
 
 Cron run rows store `detail.resolved_via`, `manila_clock`, and `run_utc` for debugging.

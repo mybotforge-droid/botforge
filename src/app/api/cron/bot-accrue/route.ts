@@ -92,6 +92,7 @@ export async function POST(request: Request) {
   const resolved = resolveAccrualDateForRun({
     now,
     vercelCron,
+    cronAuthorized: true,
     override: overrideDate,
   });
 
@@ -111,10 +112,13 @@ export async function POST(request: Request) {
 
   const accrualDate = resolved.accrualDate;
 
-  if (resolved.resolvedVia === "vercel_cron_prior_day") {
+  if (
+    resolved.resolvedVia === "vercel_cron_prior_day" ||
+    resolved.resolvedVia === "cron_secret_prior_day"
+  ) {
     console.warn(
-      "[cron/bot-accrue] early-morning Vercel cron — accruing prior Manila day",
-      { accrualDate, manila_clock: clock },
+      "[cron/bot-accrue] early-morning scheduled run — accruing prior Manila day",
+      { accrualDate, manila_clock: clock, vercelCron },
     );
   }
 
